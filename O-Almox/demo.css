@@ -1,0 +1,33 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #0b0b0f;
+  color: #f7f5ff;
+}
+
+body { margin: 0; }
+main { width: min(48rem, calc(100% - 2rem)); margin: 2rem auto; }
+header { margin-bottom: 1.5rem; }
+header h1 { font-size: 2.5rem; margin: 0.65rem 0 0; }
+header p { color: #c8c1d7; }
+a { color: #c8b1ff; }
+section { padding: clamp(0.75rem, 4vw, 1.5rem); background: #17151e; border: 1px solid #393146; border-radius: 1rem; }
+h2 { margin-top: 0; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid #393146; padding: 0.6rem 0.15rem; text-align: right; }
+th:first-child { text-align: left; }
+input, select, button { font: inherit; border: 1px solid #74678c; border-radius: 0.5rem; padding: 0.5rem; }
+input { width: 3rem; }
+button { background: #c8b1ff; color: #191126; font-weight: 650; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: default; }
+:focus-visible { outline: 2px solid #ffe397; outline-offset: 3px; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+#chegada label { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0 0.5rem 0.5rem 0; }
+output[data-situacao="falta"] { color: #ff9a9a; }
+output[data-situacao="sobra"] { color: #ffdc7a; }
+output[data-situacao="ok"] { color: #91e2aa; }
+li + li { margin-top: 0.5rem; }
+@media (max-width: 400px) {
+  th, td { font-size: 0.8rem; }
+  input { width: 2rem; }
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Almox | Demonstração</title>
+<link rel="stylesheet" href="demo.css">
+<script defer src="demo.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <a href="../index.html#projetos">← Portfólio</a>
+    <h1>O Almox</h1>
+    <p>Demonstração · Almoxarifado de manutenção predial · Dados fictícios</p>
+  </header>
+  <section aria-labelledby="romaneio">
+    <h2 id="romaneio">Romaneio DEMO-001</h2>
+    <form id="conferencia">
+      <table>
+        <thead><tr><th scope="col">Material</th><th scope="col">Previsto</th><th scope="col">Conferido</th><th scope="col">Diferença</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Luvas de proteção</th><td>20</td><td><input aria-label="Luvas de proteção, quantidade conferida" type="number" min="0" max="999" required value="16"></td><td><output></output></td></tr>
+          <tr><th scope="row">Trenas</th><td>6</td><td><input aria-label="Trenas, quantidade conferida" type="number" min="0" max="999" required value="7"></td><td><output></output></td></tr>
+          <tr><th scope="row">Fitas isolantes</th><td>12</td><td><input aria-label="Fitas isolantes, quantidade conferida" type="number" min="0" max="999" required value="12"></td><td><output></output></td></tr>
+        </tbody>
+      </table>
+      <div class="actions"><button>Concluir conferência</button><button type="reset">Reiniciar</button></div>
+    </form>
+    <form id="chegada" hidden>
+      <h3>Registrar nova chegada</h3>
+      <label>Material com falta <select required></select></label>
+      <label>Quantidade <input type="number" min="1" required value="1"></label>
+      <button>Registrar chegada</button>
+    </form>
+    <p id="status" role="status"></p>
+    <h3>Histórico da conferência</h3>
+    <ol id="historico"></ol>
+  </section>
+</main>
+</body>
+</html>
