@@ -1,0 +1,4 @@
+@page
+@model Insumos.Web.Pages.EntrarModel
+@{ViewData["Title"]="Entrar";}
+<section class="panel login"><p class="eyebrow">ACESSO RESTRITO</p><h1>Entrar</h1><form method="post"><div asp-validation-summary="All" class="validation" role="alert"></div><input type="hidden" asp-for="ReturnUrl"/><label asp-for="Username">Usuário</label><input asp-for="Username" autocomplete="username" maxlength="80" required/><label asp-for="Password">Senha</label><input asp-for="Password" type="password" autocomplete="current-password" maxlength="200" required/><div class="actions"><button type="submit">Entrar</button></div></form></section>

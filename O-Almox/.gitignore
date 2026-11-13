@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+.vs/
+**/appsettings.Local.json
+*.pfx
+*.user
+TestResults/
+artifacts/
+*.protected
+*.mdf
+*.ldf
+*.bak
+/src/Insumos.Web/wwwroot/lib/

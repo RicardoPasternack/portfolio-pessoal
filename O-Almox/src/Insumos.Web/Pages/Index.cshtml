@@ -1,0 +1,21 @@
+@page
+@model IndexModel
+@using Insumos.Web.Materials
+@{ViewData["Title"]="Materiais";}
+<header class="page-heading"><div><p class="eyebrow">CADASTRO</p><h1>Materiais</h1><p>Organize os materiais usados no recebimento e na distribuição.</p></div><a class="button secondary" asp-page="/Index" asp-fragment="cadastro">Novo material</a></header>
+@if(Model.Message is not null){<p class="notice" role="status">@Model.Message</p>}
+<section class="panel" aria-labelledby="lista-heading"><h2 id="lista-heading">Consultar materiais</h2>
+<form method="get" class="filters"><div><label asp-for="Search">Código ou descrição</label><input asp-for="Search" maxlength="200" placeholder="Buscar material"/></div><div><label asp-for="Category">Categoria</label><select asp-for="Category"><option value="">Todas</option>@foreach(var c in MaterialInput.Categories){<option value="@c">@c</option>}</select></div><button type="submit">Buscar</button><a asp-page="/Index">Limpar</a></form>
+<p class="muted">@Model.Materials.Count material(is) nesta consulta</p>@if(Model.HasMore){<p>Mostrando os primeiros 200 resultados. Refine a busca.</p>}
+<div class="table-wrap"><table><caption class="sr-only">Materiais cadastrados</caption><thead><tr><th scope="col">Código</th><th scope="col">Descrição</th><th scope="col">Categoria</th><th scope="col">Unidade</th><th scope="col">Controle</th><th scope="col">Situação</th><th scope="col">Ação</th></tr></thead><tbody>
+@foreach(var m in Model.Materials){<tr><td class="code">@m.Code</td><td>@m.Description</td><td>@m.Category</td><td>@m.Unit</td><td>@m.Tracking</td><td>@(m.Active?"Ativo":"Inativo")</td><td><a asp-page="/Index" asp-route-edit="@m.Id" asp-route-Search="@Model.Search" asp-route-Category="@Model.Category" asp-fragment="cadastro" aria-label="Editar @m.Description">Editar</a></td></tr>}
+@if(Model.Materials.Count==0){<tr><td colspan="7">Nenhum material encontrado.</td></tr>}
+</tbody></table></div></section>
+<section class="panel" id="cadastro" aria-labelledby="cadastro-heading"><h2 id="cadastro-heading">@(Model.Input.Id==0?"Novo material":"Editar material")</h2>
+<form method="post"><div asp-validation-summary="All" class="validation" role="alert"></div><input type="hidden" asp-for="Input.Id"/><input type="hidden" asp-for="Input.Version"/><input type="hidden" asp-for="Search"/><input type="hidden" asp-for="Category"/>
+<div class="form-grid"><div><label asp-for="Input.Code">Código interno *</label><input asp-for="Input.Code" maxlength="50" required/><span asp-validation-for="Input.Code"></span></div><div><label asp-for="Input.Description">Descrição *</label><input asp-for="Input.Description" maxlength="200" required/><span asp-validation-for="Input.Description"></span></div>
+<div><label asp-for="Input.Category">Categoria *</label><select asp-for="Input.Category">@foreach(var c in MaterialInput.Categories){<option value="@c">@c</option>}</select></div>
+<div><label asp-for="Input.Unit">Unidade *</label><select asp-for="Input.Unit">@foreach(var u in MaterialInput.Units){<option value="@u">@u</option>}</select></div>
+<div><label asp-for="Input.Tracking">Forma de controle *</label><select asp-for="Input.Tracking">@foreach(var t in MaterialInput.TrackingTypes){<option value="@t">@t</option>}</select><small>Identificadores individuais serão informados na entrega.</small></div>
+<div><label asp-for="Input.UnitPrice">Valor unitário — opcional</label><input asp-for="Input.UnitPrice" type="text" inputmode="decimal" placeholder="Ex.: 25,90"/><small>Uso interno. Não aparece no comprovante do técnico.</small></div></div>
+<label class="checkbox"><input asp-for="Input.Active"/> Material ativo</label><div class="actions"><button type="submit">@(Model.Input.Id==0?"Cadastrar material":"Salvar alterações")</button><a asp-page="/Index">Cancelar</a></div></form></section>

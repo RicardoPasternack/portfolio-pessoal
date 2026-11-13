@@ -1,0 +1,34 @@
+using Insumos.Web.Materials;
+using Insumos.Web.Receiving;
+using Insumos.Web.Security;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using System.Security.Claims;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Authorization;
+var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: false);
+builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
+builder.Services.AddRazorPages();
+if (OperatingSystem.IsWindows()) builder.Services.AddDataProtection().SetApplicationName("Insumos.Web").PersistKeysToFileSystem(new DirectoryInfo(builder.Configuration["Security:KeyDirectory"] ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Insumos", "keys"))).ProtectKeysWithDpapi(protectToLocalMachine: true);
+builder.Services.AddWindowsService(o => o.ServiceName = "InsumosWeb");
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o =>
+{
+    o.LoginPath = "/Entrar"; o.AccessDeniedPath = "/Entrar"; o.ExpireTimeSpan = TimeSpan.FromMinutes(30); o.SlidingExpiration = false;
+    o.Cookie.Name = "__Host-Insumos"; o.Cookie.HttpOnly = true; o.Cookie.SecurePolicy = CookieSecurePolicy.Always; o.Cookie.SameSite = SameSiteMode.Strict;
+    o.Events.OnValidatePrincipal = async context => { var id = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier); if (id is null || !await context.HttpContext.RequestServices.GetRequiredService<OperatorAuthentication>().IsActiveAsync(id, context.HttpContext.RequestAborted)) context.RejectPrincipal(); };
+});
+builder.Services.AddAuthorization(o => o.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().RequireRole("Administrador").Build());
+builder.Services.Configure<PasswordHasherOptions>(o => o.IterationCount = 210000);
+builder.Services.AddScoped<IPasswordHasher<string>, PasswordHasher<string>>(); builder.Services.AddScoped<OperatorAuthentication>();
+builder.Services.AddRateLimiter(o => { o.RejectionStatusCode = 429; o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(c => RateLimitPartition.GetFixedWindowLimiter(c.Connection.RemoteIpAddress?.ToString() ?? "local", _ => new FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 })); });
+builder.Services.AddAntiforgery(o => { o.Cookie.SecurePolicy = CookieSecurePolicy.Always; o.Cookie.HttpOnly = true; o.Cookie.SameSite = SameSiteMode.Strict; });
+builder.Services.AddScoped<IDatabaseConnections, DatabaseConnections>(); builder.Services.AddScoped<MaterialRepository>();
+builder.Services.AddScoped<ReceivingRepository>();
+var app = builder.Build();
+app.UseRequestLocalization(new RequestLocalizationOptions().SetDefaultCulture("pt-BR").AddSupportedCultures("pt-BR").AddSupportedUICultures("pt-BR"));
+app.UseExceptionHandler(errors => errors.Run(async c => { c.Response.StatusCode = 500; c.Response.ContentType = "text/plain; charset=utf-8"; await c.Response.WriteAsync("Não foi possível concluir a operação. Tente novamente ou procure o administrador."); }));
+app.Use(async (c, next) => { c.Response.Headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self'; script-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"; c.Response.Headers["X-Content-Type-Options"] = "nosniff"; c.Response.Headers["Referrer-Policy"] = "no-referrer"; c.Response.Headers["Cache-Control"] = "no-store"; await next(); });
+app.UseHsts(); app.UseHttpsRedirection(); app.UseStaticFiles(); app.UseRouting(); app.UseRateLimiter(); app.UseAuthentication(); app.UseAuthorization(); app.MapRazorPages(); app.Run();
+public partial class Program;

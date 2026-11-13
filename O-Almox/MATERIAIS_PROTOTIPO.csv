@@ -1,0 +1,33 @@
+CODIGO_INTERNO;DESCRICAO;VALOR_UNITARIO;CATEGORIA
+DEMO-001;Camisa manga curta P;;UNIFORME
+DEMO-002;Camisa manga curta M;;UNIFORME
+DEMO-003;Camisa manga curta G;;UNIFORME
+DEMO-004;Camisa manga longa P;;UNIFORME
+DEMO-005;Camisa manga longa M;;UNIFORME
+DEMO-006;Camisa manga longa G;;UNIFORME
+DEMO-007;Calça de uniforme tamanho 40;;UNIFORME
+DEMO-008;Calça de uniforme tamanho 42;;UNIFORME
+DEMO-009;Calça de uniforme tamanho 44;;UNIFORME
+DEMO-010;Jaqueta de uniforme M;;UNIFORME
+DEMO-011;Jaqueta de uniforme G;;UNIFORME
+DEMO-012;Bota de segurança tamanho 40 - par;;EPI
+DEMO-013;Bota de segurança tamanho 42 - par;;EPI
+DEMO-014;Capacete de segurança;;EPI
+DEMO-015;Óculos de proteção;;EPI
+DEMO-016;Luva de proteção mecânica M - par;;EPI
+DEMO-017;Martelo;;FERRAMENTAL
+DEMO-018;Chave de fenda;;FERRAMENTAL
+DEMO-019;Chave Phillips;;FERRAMENTAL
+DEMO-020;Alicate universal;;FERRAMENTAL
+DEMO-021;Alicate de corte;;FERRAMENTAL
+DEMO-022;Decapador de fibra óptica;;FERRAMENTAL
+DEMO-023;Power Meter óptico - modelo de demonstração;;INSTRUMENTAL
+DEMO-024;Clivador de fibra óptica - modelo de demonstração;;INSTRUMENTAL
+DEMO-025;Celular Android - modelo de demonstração;;CELULAR
+DEMO-026;iPhone - modelo de demonstração;;CELULAR
+DEMO-027;Chip SIM - demonstração;;CONECTIVIDADE
+DEMO-028;Caneta de limpeza de conector óptico;;INSUMOS
+DEMO-029;Conector óptico SC APC - modelo de demonstração;;INSUMOS
+DEMO-030;Cordão óptico SC APC - 2 metros;;INSUMOS
+DEMO-031;Abraçadeira de nylon - unidade;;INSUMOS
+DEMO-032;Fita isolante - rolo;;INSUMOS

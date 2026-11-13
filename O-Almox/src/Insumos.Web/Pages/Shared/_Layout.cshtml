@@ -1,0 +1,36 @@
+@{
+    var light = Context.Request.Cookies["InsumosTheme"] == "light";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="@(light ? "light" : "dark")">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>@ViewData["Title"] · Insumos</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+</head>
+<body>
+    <a class="skip" href="#principal">Ir para o conteúdo</a>
+    <nav aria-label="Principal">
+        <a asp-page="/Index" class="brand">INSUMOS <span>Gestão de materiais</span></a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="actions"><a asp-page="/Index" class="nav-link">Materiais</a><a asp-page="/Recebimentos" class="nav-link">Recebimentos</a></div>
+        }
+        <div class="actions identity">
+            <form method="post" asp-page="/Tema">
+                <input type="hidden" name="theme" value="@(light ? "dark" : "light")"/>
+                <input type="hidden" name="returnUrl" value="@returnUrl"/>
+                <button type="submit" class="secondary">@(light ? "Modo escuro" : "Modo claro")</button>
+            </form>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <span>@User.Identity.Name</span>
+                <form method="post" asp-page="/Sair"><button type="submit">Sair</button></form>
+            }
+        </div>
+    </nav>
+    <main id="principal">@RenderBody()</main>
+</body>
+</html>

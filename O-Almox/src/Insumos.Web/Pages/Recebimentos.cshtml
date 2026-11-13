@@ -1,0 +1,166 @@
+@page "{id:int?}"
+@model RecebimentosModel
+@{
+    ViewData["Title"] = "Recebimentos";
+}
+@if (Model.Problem is not null)
+{
+    <p class="validation" role="alert">@Model.Problem</p>
+}
+@if (Model.Message is not null)
+{
+    <p class="notice" role="status">@Model.Message</p>
+}
+@if (Model.Receipt is null)
+{
+    <header class="page-heading"><h1>Recebimentos</h1></header>
+    <section class="panel">
+        <h2>Novo romaneio</h2>
+        <form method="post" asp-page-handler="Create" class="filters">
+            <div><label asp-for="Reference">Referência do romaneio ou GE</label><input asp-for="Reference" required maxlength="80"/></div>
+            <button type="submit">Criar romaneio</button>
+        </form>
+    </section>
+    <section class="panel">
+        <h2>Histórico</h2>
+        <div class="table-wrap">
+            <table><thead><tr><th scope="col">Romaneio</th><th scope="col">Tipo</th><th scope="col">Situação</th></tr></thead>
+                <tbody>
+                @foreach (var receipt in Model.Receipts)
+                {
+                    <tr><td><a asp-page="/Recebimentos" asp-route-id="@receipt.Id">@receipt.Reference · @receipt.Id</a></td>
+                        <td>Original</td>
+                        <td>
+                            @{ var ok = receipt.Closed && !receipt.HasDifference; }
+                            <a asp-page="/Recebimentos" asp-route-id="@receipt.Id" class="status-link"
+                               aria-label="@(ok ? "OK" : "Revisar"): @receipt.Reference" title="@(ok ? "OK" : "Revisar")">
+                                <span class="status-dot @(ok ? "status-ok" : "status-review")" aria-hidden="true"></span>
+                            </a>
+                        </td></tr>
+                }
+                @if (Model.Receipts.Count == 0)
+                {
+                    <tr><td colspan="3">Nenhum recebimento registrado.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+else
+{
+    var receipt = Model.Receipt;
+    <a asp-page="/Recebimentos">Voltar aos recebimentos</a>
+    <header class="page-heading">
+        <div><h1>@receipt.Header.Reference</h1><p>Recebimento @receipt.Header.Id · @(receipt.Header.Closed ? "Concluído" : "Em andamento")</p></div>
+        @if (Model.Materials.Count > 0)
+        {
+            <a class="button secondary" href="#editar-romaneio">Editar</a>
+        }
+        else if (!receipt.Header.Closed && !receipt.MyCountFinalized)
+        {
+            <a class="button secondary" href="#conferencia">Editar contagem</a>
+        }
+    </header>
+    @if (Model.Materials.Count > 0)
+    {
+        <section class="panel" id="editar-romaneio">
+            <h2>Adicionar item previsto</h2>
+            <form method="post" asp-page-handler="Add" class="filters">
+                <div><label asp-for="MaterialId">Material</label><select asp-for="MaterialId" required><option value="">Selecione</option>
+                    @foreach (var material in Model.Materials)
+                    {
+                        <option value="@material.Id">@material.Code · @material.Description</option>
+                    }
+                </select></div>
+                <div><label asp-for="Quantity">Previsto</label><input asp-for="Quantity" type="number" min="1" required/></div>
+                <button type="submit">Adicionar</button>
+            </form>
+        </section>
+    }
+    <section class="panel" id="conferencia">
+        <h2>Conferência</h2>
+        <div class="table-wrap">
+            <table><thead><tr><th scope="col">Código</th><th scope="col">Material</th><th scope="col">Previsto</th><th scope="col">Total contado</th><th scope="col">Diferença</th><th scope="col">Minha contagem</th>
+                @if (receipt.Header.Closed && !receipt.Header.OriginalLineId.HasValue)
+                {
+                    <th scope="col">Falta pendente</th>
+                }
+            </tr></thead><tbody>
+            @foreach (var line in receipt.Lines)
+            {
+                long difference = line.Difference;
+                string status = difference < 0 ? "Falta" : difference > 0 ? "Sobra" : "OK";
+                string statusClass = difference < 0 ? "status-review" : difference > 0 ? "status-surplus" : "status-ok";
+                <tr><td class="code">@line.Code</td><td><span class="status-dot @statusClass" role="img" aria-label="@status" title="@status"></span> @line.Description</td><td>@line.Expected @line.Unit</td><td>@(line.Expected + difference)</td>
+                    <td class="@(difference < 0 ? "difference-negative" : "")">@(difference > 0 ? $"+{difference}" : difference.ToString())</td>
+                    <td>
+                    @if (!receipt.Header.Closed && !receipt.MyCountFinalized)
+                    {
+                        <form method="post" asp-page-handler="Count" class="actions">
+                            <input type="hidden" name="LineId" value="@line.Id"/>
+                            <input type="number" name="Quantity" min="0" required value="@line.Mine" aria-label="Minha contagem para @line.Description"/>
+                            <button type="submit">Salvar</button>
+                        </form>
+                    }
+                    else
+                    {
+                        @(line.Mine?.ToString() ?? "—")
+                    }
+                    </td>
+                    @if (receipt.Header.Closed && !receipt.Header.OriginalLineId.HasValue)
+                    {
+                        <td>@line.Remaining
+                            @if (line.Remaining > 0)
+                            {
+                                <form method="post" asp-page-handler="Arrival"><input type="hidden" name="LineId" value="@line.Id"/><button type="submit">Nova chegada</button></form>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+            @if (receipt.Lines.Count == 0)
+            {
+                <tr><td colspan="6">Adicione os itens do romaneio para iniciar a conferência.</td></tr>
+            }
+            </tbody></table>
+        </div>
+    </section>
+    @if (receipt.Arrivals.Count > 0)
+    {
+        <section class="panel">
+            <h2>Chegadas vinculadas</h2>
+            <ul>
+                @foreach (var arrival in receipt.Arrivals)
+                {
+                    <li><a asp-page="/Recebimentos" asp-route-id="@arrival.Id">Chegada @arrival.Id</a> · @(arrival.Closed ? "Concluída" : "Em andamento")</li>
+                }
+            </ul>
+        </section>
+    }
+    @if (receipt.Contributions.Count > 0)
+    {
+        <section class="panel">
+            <h2>Participantes</h2>
+            <ul>
+                @foreach (var contribution in receipt.Contributions)
+                {
+                    <li>@contribution.Operator · @(contribution.FinalizedAt?.ToString("dd/MM/yyyy HH:mm 'UTC'") ?? "Em andamento")</li>
+                }
+            </ul>
+            @if (!receipt.Header.Closed)
+            {
+                <div class="actions">
+                    @if (!receipt.MyCountFinalized)
+                    {
+                        <form method="post" asp-page-handler="Finalize"><button type="submit">Finalizar minha contagem</button></form>
+                    }
+                    @if (receipt.Contributions.All(contribution => contribution.FinalizedAt.HasValue))
+                    {
+                        <form method="post" asp-page-handler="Close"><button type="submit">Concluir recebimento</button></form>
+                    }
+                </div>
+            }
+        </section>
+    }
+}
