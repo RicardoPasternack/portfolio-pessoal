@@ -1,7 +1,7 @@
 import { FilesetResolver, HandLandmarker } from "./camera/vision_bundle.mjs";
 
 import { createRelief } from "./relevo.js";
-import { holdProject, selectProject } from "./projetos-orbita.js";
+import { holdProject, selectProject, turnProject } from "./projetos-orbita.js?v=2";
 
 let relief;
 let finger, touchFrame = 0, touchStrength = 0;
@@ -97,7 +97,6 @@ function informar(texto) {
 }
 
 function stop() {
-    holdProject();
     if (!touchFrame) relief?.reset();
     session++;
     cancelAnimationFrame(frame);
@@ -114,7 +113,6 @@ function trackHand(detector) {
     let anchor, previousTime = -1, lastSeen = -Infinity;
     function update(now) {
         if (finger || touchFrame) {
-            holdProject();
             anchor = undefined;
             strength = 0;
             frame = requestAnimationFrame(tick);
@@ -144,14 +142,23 @@ function trackHand(detector) {
                     const tipX = (1 - hand[8].x) * (innerWidth - 1);
                     const tipY = hand[8].y * (innerHeight - 1);
                     if (!anchor) {
-                        anchor = { palmWidth, lastY:y, filteredY:y, card:selectProject(tipX, tipY) };
+                        const card = selectProject(tipX, tipY);
+                        anchor = { palmWidth, lastY:card ? tipY : y, filteredY:y, card };
+                        if (card) {
+                            holdProject(card);
+                            if (guiaPinca) guiaPinca.hidden = true;
+                        }
                     }
                     if (anchor.card && !anchor.card.hidden) {
-                        holdProject(anchor.card, tipX, tipY);
+                        const delta = anchor.lastY - tipY;
+                        if (Math.abs(delta) >= 55) {
+                            turnProject(delta);
+                            anchor.lastY = tipY;
+                        }
                         relief.reset();
                         relief.aim(tipX, tipY);
                         strength = 0;
-                        informar("Projeto selecionado. Abra a pinça para devolver o card.");
+                        informar("Projeto selecionado. Puxe para cima ou para baixo para trocar.");
                     } else {
                         relief.aim();
                         anchor.filteredY += (y - anchor.filteredY) * .65;
@@ -161,7 +168,6 @@ function trackHand(detector) {
                         informar("Pinça ativa. Mova para cima ou para baixo para rolar.");
                     }
                 } else {
-                    holdProject();
                     anchor = undefined;
                     pinchScrollStart = undefined;
                     strength = 0;
@@ -171,7 +177,6 @@ function trackHand(detector) {
             }
         }
         if (now - lastSeen > 220) {
-            holdProject();
             anchor = undefined;
             pinchScrollStart = undefined;
             strength = 0;

@@ -465,21 +465,30 @@ footer p
     .guia-pinca summary span { animation: none; background-position-x: 50%; }
 }
 
-.lista-projetos {
+#projetos {
     position: relative;
-    isolation: isolate;
     overflow: clip;
-    background: radial-gradient(ellipse at center, #382012 0%, #14100e 44%, #101010 75%);
-    border-radius: 1.25rem;
-    perspective: 1000px;
+    isolation: isolate;
+    border: 1px solid #8c4d24;
+    border-radius: clamp(1.2rem, 3vw, 2.5rem);
+    padding: clamp(1rem, 3vw, 2rem);
+    background: #100b08;
+    color: #fff4e8;
 }
-.lista-projetos::before {
+#projetos::before {
     content: "";
     position: absolute;
+    z-index: -1;
     pointer-events: none;
-    inset: -70%;
-    background: repeating-conic-gradient(from var(--wheel, 0rad), transparent 0deg 26deg, #ff8a281d 29deg, #ff9a3766 30deg, transparent 32deg 45deg);
-    mask-image: radial-gradient(circle, transparent 2%, black 31%, transparent 66%);
+    inset: 50% auto auto 62%;
+    width: max(180%, 950px);
+    aspect-ratio: 1;
+    background: url("imagens/tunel-projetos.webp") center / contain no-repeat;
+    transform: translate(-50%, -50%);
+    animation: girar-tunel 36s linear infinite;
+}
+@keyframes girar-tunel {
+    to { transform: translate(-50%, -50%) rotate(360deg); }
 }
 .projeto-previa {
     width: 100%;
@@ -489,22 +498,56 @@ footer p
     border-radius: .6rem;
     border: 1px solid #754522;
 }
+.indicador-projetos { display: none; }
+.lista-projetos .projeto[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+    #projetos::before { animation: none; }
+}
 @media (prefers-reduced-motion: no-preference) {
     .lista-projetos {
-        grid-template-columns: 1fr;
-        place-items: center;
-        padding: clamp(5rem, 13vw, 7rem) 0;
+        position: relative;
+        display: block;
+        min-height: clamp(31rem, 68vw, 46rem);
+        perspective: 1100px;
+        touch-action: pan-y pinch-zoom;
+    }
+    .indicador-projetos {
+        display: block;
+        position: absolute;
+        left: 44%;
+        top: 55%;
+        width: clamp(8rem, 21vw, 15rem);
+        height: auto;
+        z-index: 6;
+        pointer-events: none;
     }
     .lista-projetos .projeto {
-        grid-area: 1 / 1;
-        width: min(29rem, 68%);
-        padding: clamp(.75rem, 2vw, 1.5rem);
-        transform: translate(var(--x, 0), var(--y, 0)) rotateY(var(--tilt, 0deg)) scale(var(--size, 1));
-        transition: border-color .2s, box-shadow .2s;
+        position: absolute;
+        box-sizing: border-box;
+        inset: 0 auto auto 0;
+        width: min(26rem, 60%);
+        padding: clamp(.6rem, 1.8vw, 1.25rem);
+        color: #fff4e8;
+        background: linear-gradient(135deg, #302218, #16110e 65%);
+        border: 1px solid #9a592b;
+        border-radius: clamp(.75rem, 2vw, 1.45rem);
+        transform-origin: center;
+        transform: translate(var(--x, 55%), var(--y, 30%)) translate(-50%, -50%) rotateY(var(--tilt, 0deg)) scale(var(--size, .42));
+        transition: border-color .25s, box-shadow .25s;
     }
+    .lista-projetos .projeto h3 { color: #fff4e8; margin: 0 0 .6rem; }
+    .lista-projetos .projeto p { color: #fff4e8; }
     .lista-projetos .projeto-pinçado {
-        border-color: #ff9f43;
-        box-shadow: 0 0 1.7rem #ff7d2a90;
+        transform-origin: 100% 76%;
+        transform: translate(var(--x), var(--y)) translate(-100%, -76%) rotate(var(--tilt));
+        border-color: #ffac56;
+        box-shadow: 0 0 .45rem #ff9d41, 0 0 1.65rem #ff7d2a80, inset 0 0 .6rem #ff7d2a55;
     }
-    .lista-projetos .projeto:focus-within { z-index: 10 !important; }
+    .lista-projetos .projeto > p { display: none; }
+}
+@media (max-width: 560px) and (prefers-reduced-motion: no-preference) {
+    .indicador-projetos { left: 48%; top: 51%; }
+    .lista-projetos .projeto { width: 62%; }
+    .lista-projetos .acoes-projeto { gap: .3rem; }
+    .lista-projetos .acoes-projeto .botao { padding: .28rem .5rem; font-size: .72rem; }
 }
