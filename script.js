@@ -27,7 +27,7 @@ const botaoTema = document.querySelector("#alternar-tema");
 
 const temaSalvo = localStorage.getItem("tema");
 
-if (temaSalvo === "claro")
+if (temaSalvo !== "escuro")
 {
     document.body.classList.add("tema-claro");
     botaoTema.textContent = "Tema escuro";

@@ -1,7 +1,7 @@
 import { FilesetResolver, HandLandmarker } from "./camera/vision_bundle.mjs";
 
 import { createRelief } from "./relevo.js";
-import { holdProject, selectProject, turnProject } from "./projetos-orbita.js?v=2";
+import { holdProject, selectProject, turnProject } from "./projetos-orbita.js?v=3";
 
 let relief;
 let finger, touchFrame = 0, touchStrength = 0;
