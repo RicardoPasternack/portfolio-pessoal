@@ -59,200 +59,126 @@
         type="image/png"
         href="imagens/logo.png"
     >
-    <link rel="stylesheet" href="style.css?v=4">
-    <script src="script.js" defer></script>
+    <link rel="stylesheet" href="style.css?v=11">
+    <script src="script.js?v=5" defer></script>
     <script type="module" src="gestos.js?v=5"></script>
 </head>
-<body>
-    <details class="guia-pinca">
-        <summary><span aria-hidden="true"></span>Pinçar e rolar</summary>
-        <p><strong>Pela câmera</strong><br>Junte o polegar e o indicador. Mantenha a pinça e mova a mão para cima ou para baixo. Abra os dedos para soltar.</p>
-        <p><strong>Na tela</strong><br>Encoste dois dedos e deslize os dois juntos para rolar.</p>
-    </details>
-    <header>
-        <a
-            class="logo"
-            href="#inicio"
-            aria-label="Voltar ao início"
-        >
-            Ricardo
+<body class="tema-claro">
+    <header class="cabecalho">
+        <a class="logo" href="#inicio" aria-label="Voltar ao início">
+            <svg class="icone-marca" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0 24 6 12 12 0 6zm-9 10 9 4.5 9-4.5 3 1.5-12 6-12-6zm0 6 9 4.5 9-4.5 3 1.5-12 6-12-6z"/></svg> Ricardo
         </a>
-
         <nav aria-label="Navegação principal">
-            <a href="#inicio">Início</a>
+            <a href="#inicio" aria-current="location">Início</a>
             <a href="#sobre">Sobre</a>
             <a href="#projetos">Projetos</a>
             <a href="#contatos">Contatos</a>
-
-            <button
-                type="button"
-                class="botao-tema"
-                id="alternar-tema"
-                aria-pressed="false"
-            >
-                Tema claro
-            </button>
         </nav>
-
+        <button type="button" class="botao-tema" id="alternar-tema" aria-pressed="true">
+            <span class="icone-tema" aria-hidden="true">☼</span>
+            <span class="rotulo-tema">Tema claro</span>
+        </button>
     </header>
     <main id="inicio">
-
-        <img
-        class="foto-perfil"
-        src="imagens/logo.png"
-        alt="Avatar ilustrado"
-        >
-
-
         <div class="apresentacao">
-            <h1>Olá eu sou o <span>Ricardo Pasternack</span></h1>
-
-            <p class="descricao">
-                Tecnologia e organização para simplificar o dia a dia.
-            </p>
-            <a class="botao" href="#projetos">Ver Projetos</a>
+            <h1>Olá, eu sou <span>Ricardo Pasternack</span></h1>
+            <p class="descricao">Tecnologia e organização para simplificar o dia a dia.</p>
+            <a class="botao" href="#projetos">Ver projetos <span aria-hidden="true">›</span></a>
+            <details class="guia-pinca">
+                <summary aria-label="Pinçar e rolar" title="Pinçar e rolar"><span aria-hidden="true"></span></summary>
+                <p><strong>Pela câmera</strong><br>Junte o polegar e o indicador. Mantenha a pinça e mova a mão para cima ou para baixo. Abra os dedos para soltar.</p>
+                <p><strong>Na tela</strong><br>Encoste dois dedos e deslize os dois juntos para rolar.</p>
+            </details>
         </div>
 
         <section id="sobre" class="sobre">
-            <h2>Sobre mim</h2>
-
-            <p>
-                Combino tecnologia e organização de informações para transformar
-                processos em soluções claras e práticas.
-            </p>
-
-            <h3>Tecnologias utilizadas</h3>
-
-            <ul class="lista-tecnologias">
-                <li>HTML</li>
-                <li>CSS</li>
-                <li>JavaScript</li>
-                <li>Git/GitHub</li>
-            </ul>
+            <div class="selo-marca" aria-hidden="true"><svg class="icone-marca" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0 24 6 12 12 0 6zm-9 10 9 4.5 9-4.5 3 1.5-12 6-12-6zm0 6 9 4.5 9-4.5 3 1.5-12 6-12-6z"/></svg></div>
+            <div class="sobre-texto">
+                <h2>Sobre mim</h2>
+                <p>Sou Ricardo Pasternack. Desenvolvo soluções digitais com foco em produtividade,
+                    organização e resultado, unindo tecnologia, design e uma visão prática de negócio.</p>
+            </div>
         </section>
 
-        <section id="projetos" class="projetos">
-            <h2>Projetos</h2>
-            <div
-                class="filtros-projetos"
-                role="group"
-                aria-label="Filtrar projetos"
-            >
-                <button
-                    type="button"
-                    class="filtro-projeto"
-                    data-filtro="todos"
-                    aria-pressed="true"
-                >
-                    Todos
-                </button>
-
-                <button
-                    type="button"
-                    class="filtro-projeto"
-                    data-filtro="publicado"
-                    aria-pressed="false"
-                >
-                    Publicados
-                </button>
-
-                <button
-                    type="button"
-                    class="filtro-projeto"
-                    data-filtro="desenvolvimento"
-                    aria-pressed="false"
-                >
-                    Em desenvolvimento
-                </button>
-            </div>
-
-            <div class="lista-projetos">
-                <article class="projeto" data-status="publicado">
-                    <h3>Portfólio pessoal</h3>
-
-                    <button
-                        type="button"
-                        class="botao"
-                        id="alternar-detalhes"
-                        aria-expanded="false"
-                        aria-controls="detalhes-projeto"
-                    >
-                        Mostrar detalhes
+        <section id="projetos" class="projetos" aria-label="Projetos">
+            <video class="tunel-projetos" width="1920" height="1080"
+                poster="imagens/tunel-projetos-fhd.png" data-src="imagens/tunel-projetos-fhd.webm"
+                aria-label="Faixas laranjas em espiral em torno de um ponto de luz"
+                muted loop playsinline preload="none"></video>
+            <div class="cenario-projetos" style="--toque-x: 45.375%; --toque-y: 44.412%">
+                <h2>Projetos</h2>
+                <img class="mao-projetos" src="imagens/mao-projetos.webp" alt="" width="1018" height="1429" draggable="false">
+                <div class="orbita-decoracao" aria-hidden="true">
+                    <img src="imagens/cartoes/barras.webp?v=2" alt="" style="--x: 50.5%; --y: 35.8%; --tamanho: 6.7%">
+                    <img src="imagens/cartoes/camadas.webp?v=2" alt="" style="--x: 67.5%; --y: 46.3%; --tamanho: 8.3%">
+                    <img src="imagens/cartoes/grade.webp?v=2" alt="" style="--x: 81%; --y: 50.2%; --tamanho: 7.9%">
+                    <img src="imagens/cartoes/cursor.webp?v=2" alt="" style="--x: 89%; --y: 56.4%; --tamanho: 8.5%">
+                    <img src="imagens/cartoes/nuvem.webp?v=2" alt="" style="--x: 34%; --y: 61.2%; --tamanho: 7.9%">
+                    <img src="imagens/cartoes/lente.webp?v=2" alt="" style="--x: 36.5%; --y: 73.4%; --tamanho: 9.2%">
+                </div>
+                <div class="orbita-projetos" role="group" aria-label="Selecionar projeto">
+                    <button type="button" class="cartao-orbita" data-posicao="principal"
+                        data-titulo="Painel corporativo" data-link="PainelCorp/Index.html" aria-pressed="true"
+                        style="--x-principal: 28.500%; --pivo: 97.54% 70.01%">
+                        <span class="arte-cartao">
+                            <img src="imagens/cartoes/painel.webp?v=2" alt="Painel corporativo" width="610" height="541" draggable="false">
+                            <svg class="contornos-cartao" viewBox="0 0 610 541" aria-hidden="true">
+                                <defs>
+                                    <path id="borda-painel-externa" pathLength="1" d="M586.6 366.8Q586.7 375.7 586.8 384.9Q586.8 394.1 586.7 403.7Q586.6 413.3 587.1 423.9Q587.6 434.4 584.9 443.6Q582.2 452.8 578.0 461.3Q573.9 469.8 567.7 476.9Q561.5 483.9 553.2 488.9Q544.8 493.9 533.8 495.7Q522.9 497.6 511.5 497.8Q500.0 498.1 489.6 498.2Q479.1 498.3 469.5 498.5Q459.9 498.6 450.8 498.5Q441.7 498.4 433.3 498.5Q425.0 498.6 417.2 499.0Q409.5 499.5 401.9 499.5Q394.3 499.4 387.0 499.4Q379.8 499.3 372.9 499.8Q366.1 500.2 359.3 500.3Q352.5 500.4 345.9 500.5Q339.2 500.7 332.7 501.0Q326.2 501.2 319.7 501.2Q313.2 501.1 306.7 501.6Q300.2 502.2 293.7 502.3Q287.1 502.5 280.5 502.8Q273.9 503.1 267.2 503.1Q260.5 503.0 253.7 503.0Q246.8 503.0 239.8 503.1Q232.7 503.2 225.2 503.8Q217.7 504.4 210.0 504.6Q202.3 504.7 194.0 505.2Q185.7 505.7 176.9 506.0Q168.2 506.4 158.6 507.0Q149.1 507.6 139.0 507.8Q128.9 508.1 118.2 508.0Q107.6 507.8 97.3 506.1Q87.1 504.4 78.2 500.6Q69.2 496.7 61.9 490.9Q54.7 485.1 49.6 477.3Q44.6 469.5 40.9 460.9Q37.2 452.3 36.1 442.4Q35.1 432.4 35.2 422.4Q35.3 412.3 34.7 403.2Q34.2 394.1 33.7 385.3Q33.2 376.5 33.3 367.9Q33.4 359.3 33.1 351.1Q32.7 342.9 32.4 334.9Q32.0 326.9 32.2 319.0Q32.3 311.0 31.4 303.4Q30.4 295.7 30.4 288.0Q30.5 280.2 30.4 272.5Q30.3 264.8 30.2 257.1Q30.1 249.3 29.4 241.5Q28.7 233.6 29.0 225.7Q29.3 217.8 28.6 209.5Q27.8 201.2 27.6 192.7Q27.4 184.3 26.7 175.3Q26.1 166.4 25.6 157.0Q25.0 147.7 25.1 138.1Q25.2 128.6 24.7 118.1Q24.1 107.6 26.4 98.2Q28.7 88.8 32.8 80.3Q36.9 71.8 43.1 64.8Q49.2 57.7 56.1 51.4Q63.0 45.1 70.9 39.9Q78.8 34.7 87.6 30.9Q96.3 27.0 105.7 24.5Q115.1 22.0 125.6 21.9Q136.1 21.7 146.6 22.7Q157.0 23.8 166.6 24.7Q176.2 25.6 185.4 27.2Q194.7 28.8 203.2 30.1Q211.7 31.3 219.6 32.2Q227.4 33.1 235.0 34.5Q242.7 35.9 249.7 36.3Q256.7 36.7 263.7 38.0Q270.6 39.3 277.2 39.5Q283.8 39.8 290.4 40.8Q296.9 41.9 303.3 42.9Q309.7 43.8 316.0 44.1Q322.4 44.5 328.7 45.6Q334.9 46.8 341.3 47.3Q347.6 47.8 353.9 48.7Q360.3 49.6 366.7 50.4Q373.2 51.1 379.8 51.8Q386.4 52.5 393.0 53.6Q399.7 54.6 407.0 54.8Q414.4 54.9 421.6 56.0Q428.8 57.1 436.6 57.8Q444.4 58.5 452.6 59.4Q460.8 60.2 469.8 60.9Q478.8 61.6 487.9 63.0Q497.0 64.4 507.3 65.4Q517.7 66.5 528.2 68.4Q538.6 70.3 547.3 74.5Q555.9 78.8 562.3 85.2Q568.7 91.5 573.9 98.8Q579.2 106.0 582.2 114.6Q585.3 123.1 586.0 132.5Q586.8 141.9 586.9 151.2Q587.0 160.5 586.5 169.6Q586.1 178.6 586.0 187.2Q586.0 195.8 585.9 204.2Q585.8 212.5 586.2 220.6Q586.6 228.6 586.6 236.7Q586.5 244.7 586.5 252.6Q586.5 260.5 586.1 268.4Q585.7 276.3 585.8 284.2Q585.9 292.1 586.0 300.1Q586.2 308.1 586.4 316.2Q586.6 324.4 586.3 332.6Q586.1 340.8 586.3 349.4Q586.4 357.9 586.6 366.8Z"/>
+                                    <path id="borda-painel-interna" pathLength="1" d="M571.5 361.7Q571.8 370.1 572.0 378.9Q572.2 387.7 572.3 396.9Q572.4 406.1 573.1 416.3Q573.9 426.4 571.4 435.2Q568.9 444.0 565.0 452.2Q561.1 460.3 555.2 467.0Q549.3 473.7 541.2 478.4Q533.1 483.0 522.5 484.6Q511.9 486.1 500.8 486.1Q489.7 486.0 479.6 485.8Q469.4 485.7 460.2 485.6Q450.9 485.5 442.2 485.1Q433.5 484.7 425.5 484.6Q417.6 484.5 410.2 484.8Q402.9 485.0 395.7 484.8Q388.5 484.6 381.7 484.4Q374.8 484.2 368.4 484.5Q362.0 484.9 355.6 484.8Q349.3 484.8 343.1 484.9Q336.9 484.9 330.8 485.2Q324.7 485.4 318.7 485.3Q312.6 485.2 306.6 485.7Q300.5 486.3 294.4 486.5Q288.4 486.7 282.2 487.0Q276.0 487.4 269.8 487.4Q263.5 487.4 257.1 487.5Q250.7 487.6 244.1 487.8Q237.4 488.0 230.3 488.8Q223.2 489.5 215.9 489.8Q208.7 490.1 200.8 490.8Q192.9 491.5 184.5 492.1Q176.2 492.6 167.0 493.4Q157.9 494.3 148.1 494.8Q138.4 495.3 128.1 495.4Q117.7 495.6 107.8 494.2Q97.9 492.8 89.3 489.2Q80.7 485.7 73.7 480.2Q66.7 474.7 62.0 467.3Q57.2 459.8 53.8 451.6Q50.3 443.4 49.5 433.8Q48.8 424.2 49.1 414.6Q49.4 404.9 49.0 396.2Q48.6 387.5 48.3 379.1Q48.1 370.7 48.3 362.5Q48.5 354.3 48.3 346.5Q48.1 338.8 47.9 331.2Q47.6 323.7 47.8 316.2Q48.0 308.7 47.2 301.5Q46.3 294.2 46.3 286.9Q46.4 279.7 46.3 272.4Q46.3 265.1 46.1 257.9Q46.0 250.6 45.2 243.1Q44.5 235.7 44.7 228.2Q44.9 220.7 44.1 212.9Q43.3 205.0 42.9 197.0Q42.6 189.0 41.8 180.5Q41.0 171.9 40.3 163.0Q39.6 154.1 39.5 144.9Q39.4 135.8 38.7 125.7Q37.9 115.6 39.9 106.5Q42.0 97.5 45.8 89.4Q49.7 81.3 55.6 74.6Q61.5 67.9 68.1 61.9Q74.7 55.9 82.2 51.1Q89.8 46.2 98.2 42.6Q106.6 39.1 115.7 36.9Q124.8 34.7 134.9 34.8Q145.0 34.9 155.1 36.1Q165.2 37.4 174.4 38.5Q183.6 39.7 192.4 41.5Q201.3 43.2 209.4 44.7Q217.5 46.2 224.9 47.2Q232.4 48.3 239.6 49.8Q246.7 51.3 253.3 51.8Q259.9 52.3 266.5 53.7Q273.0 55.1 279.1 55.3Q285.3 55.6 291.4 56.7Q297.5 57.8 303.4 58.8Q309.4 59.7 315.3 60.0Q321.2 60.3 327.0 61.4Q332.8 62.5 338.7 63.0Q344.6 63.5 350.5 64.2Q356.4 65.0 362.4 65.7Q368.4 66.3 374.6 66.9Q380.8 67.4 387.1 68.3Q393.3 69.2 400.2 69.2Q407.2 69.1 414.0 70.0Q420.8 70.9 428.2 71.3Q435.7 71.8 443.5 72.4Q451.4 73.0 460.0 73.4Q468.6 73.9 477.4 74.9Q486.2 76.0 496.2 76.7Q506.2 77.5 516.4 79.0Q526.6 80.6 534.9 84.5Q543.2 88.5 549.4 94.4Q555.5 100.4 560.5 107.3Q565.5 114.2 568.4 122.4Q571.2 130.5 571.8 139.5Q572.3 148.5 572.2 157.4Q572.2 166.3 571.6 174.9Q571.0 183.6 570.8 191.7Q570.6 199.9 570.4 207.8Q570.2 215.7 570.5 223.3Q570.9 231.0 570.8 238.5Q570.7 246.1 570.7 253.6Q570.6 261.1 570.2 268.5Q569.7 276.0 569.9 283.4Q570.0 290.9 570.2 298.4Q570.4 306.0 570.7 313.7Q571.0 321.4 570.8 329.2Q570.6 336.9 570.9 345.1Q571.3 353.2 571.5 361.7Z"/>
+                                </defs>
+                                <use class="halo-cartao" href="#borda-painel-externa"/>
+                                <use class="filete-cartao filete-externo" href="#borda-painel-externa"/>
+                                <use class="filete-cartao filete-interno" href="#borda-painel-interna"/>
+                            </svg>
+                        </span>
                     </button>
-
-                    <p id="detalhes-projeto" hidden>
-                        Neste projeto, apliquei HTML semântico, Flexbox,
-                        adaptação para telas pequenas e eventos com JavaScript.
-                    </p>
-
-                    <p>
-                        Site de apresentação profissional com layout adaptável
-                        para diferentes tamanhos de tela.
-                    </p>
-
-                    <p>HTML, CSS e JavaScript</p>
-
-                    <div class="acoes-projeto">
-                        <a
-                            class="botao"
-                            href="https://ricardopasternack.github.io/portfolio-pessoal/"
-                            target="_blank"
-                            rel="noopener"
-                        >
-                            Ver site
-                        </a>
-
-                        <a
-                            class="botao"
-                            href="https://github.com/RicardoPasternack/portfolio-pessoal"
-                            target="_blank"
-                            rel="noopener"
-                        >
-                            Código no GitHub
-                        </a>
-                    </div>
-                </article>
-
-                <article class="projeto" data-status="publicado">
-                    <h3>Painel corporativo</h3>
-                    <p>Painel de vendas e instalações de segurança eletrônica, com filtros, metas, backlog e gráficos sobre dados simulados.</p>
-                    <p>HTML, CSS, JavaScript, Node.js e SQLite</p>
-                    <p class="status">Publicado</p>
-                    <div class="acoes-projeto">
-                        <a class="botao" href="PainelCorp/Index.html" target="_blank" rel="noopener">Ver painel</a>
-                        <a class="botao" href="https://github.com/RicardoPasternack/portfolio-pessoal/tree/main/PainelCorp" target="_blank" rel="noopener">Código no GitHub</a>
-                    </div>
-                </article>
-                <article class="projeto" data-status="desenvolvimento">
-                    <h3>O Almox — Logística de Campo</h3>
-                    <p>Protótipo para cadastro de materiais, recebimento por romaneio, conferência e acompanhamento de divergências.</p>
-                    <p>ASP.NET Core e SQL Server</p>
-                    <div class="acoes-projeto">
-                        <a class="botao" href="O-Almox/demo.html" target="_blank" rel="noopener">Ver demonstração</a>
-                        <a class="botao" href="https://github.com/RicardoPasternack/portfolio-pessoal/tree/main/O-Almox" target="_blank" rel="noopener">Código no GitHub</a>
-                    </div>
-                    <p id="almox-local"><a href="https://localhost:7443/" target="_blank" rel="noopener">Abrir versão local</a> · no computador em que está instalada</p>
-                </article>
-
+                    <button type="button" class="cartao-orbita" data-posicao="proximo"
+                        data-titulo="Portfólio pessoal" data-link="#inicio" aria-pressed="false"
+                        style="--x-principal: 29.875%; --pivo: 93.66% 68.55%">
+                        <span class="arte-cartao">
+                            <img src="imagens/cartoes/portfolio.webp?v=2" alt="Portfólio pessoal" width="323" height="309" draggable="false">
+                            <svg class="contornos-cartao" viewBox="0 0 323 309" aria-hidden="true">
+                                <defs>
+                                    <path id="borda-portfolio-externa" pathLength="1" d="M297.2 205.3Q297.6 209.8 296.9 214.0Q296.1 218.2 294.7 222.2Q293.2 226.2 290.7 229.5Q288.1 232.9 285.0 235.8Q281.9 238.7 277.9 240.8Q273.9 242.9 269.0 244.0Q264.2 245.1 260.2 246.5Q256.1 247.9 252.1 249.0Q248.1 250.1 244.1 250.9Q240.1 251.7 236.7 253.0Q233.3 254.3 229.9 255.4Q226.5 256.5 223.1 257.4Q219.7 258.2 216.3 258.9Q212.9 259.5 209.6 260.0Q206.2 260.4 203.2 261.6Q200.2 262.8 197.1 263.8Q194.1 264.7 190.9 265.6Q187.8 266.4 184.8 267.5Q181.7 268.7 178.5 269.7Q175.4 270.6 172.1 271.4Q168.9 272.2 165.6 273.3Q162.3 274.5 158.9 275.4Q155.5 276.3 152.0 277.0Q148.4 277.8 144.7 279.3Q140.9 280.8 137.1 281.6Q133.2 282.4 129.1 283.4Q125.0 284.4 120.4 286.1Q115.8 287.9 111.4 288.3Q106.9 288.8 102.6 288.5Q98.2 288.2 94.0 287.2Q89.8 286.2 86.5 283.7Q83.1 281.1 80.2 278.0Q77.3 274.9 74.9 271.3Q72.5 267.6 71.0 263.2Q69.6 258.7 68.2 254.6Q66.7 250.6 65.6 246.5Q64.4 242.4 63.6 238.4Q62.8 234.3 61.8 230.6Q60.9 226.9 59.4 223.8Q57.8 220.6 56.9 217.2Q56.0 213.7 54.9 210.5Q53.8 207.3 52.8 204.0Q51.9 200.8 51.2 197.5Q50.4 194.2 48.9 191.2Q47.4 188.2 47.0 184.9Q46.7 181.5 45.0 178.4Q43.4 175.4 42.4 172.1Q41.4 168.8 40.6 165.5Q39.8 162.1 38.7 158.7Q37.5 155.3 36.1 151.8Q34.7 148.2 33.5 144.5Q32.3 140.8 30.8 136.9Q29.3 132.9 28.5 128.9Q27.8 124.9 26.3 120.5Q24.8 116.1 24.1 111.7Q23.4 107.2 23.5 102.8Q23.5 98.4 24.3 94.2Q25.1 89.9 26.5 85.9Q28.0 81.9 30.6 78.5Q33.2 75.0 35.9 71.8Q38.6 68.5 41.9 65.8Q45.2 63.0 49.0 60.8Q52.8 58.6 57.3 57.4Q61.9 56.2 66.4 55.3Q70.9 54.5 74.7 53.2Q78.5 51.9 82.7 51.3Q86.8 50.6 90.5 49.9Q94.3 49.1 97.8 48.2Q101.3 47.3 104.8 46.6Q108.3 45.9 111.6 44.9Q114.9 44.0 118.3 43.7Q121.8 43.4 124.9 42.4Q128.1 41.4 131.4 41.0Q134.7 40.7 137.8 39.5Q141.0 38.3 144.2 37.4Q147.4 36.4 150.7 36.1Q154.0 35.8 157.4 34.7Q160.7 33.5 164.1 33.1Q167.5 32.7 171.1 31.5Q174.7 30.2 178.4 29.2Q182.1 28.2 185.8 27.9Q189.6 27.6 193.7 26.6Q197.7 25.5 202.1 24.3Q206.5 23.0 210.7 23.0Q215.0 23.0 219.0 23.7Q223.1 24.4 226.9 25.8Q230.8 27.2 234.0 29.6Q237.3 32.1 240.4 34.7Q243.4 37.4 245.4 41.3Q247.4 45.3 249.1 49.3Q250.8 53.3 251.8 57.6Q252.8 62.0 253.8 66.0Q254.9 69.9 256.4 73.3Q257.9 76.6 258.8 80.2Q259.7 83.9 261.2 86.9Q262.6 90.0 263.5 93.4Q264.4 96.8 265.0 100.1Q265.6 103.5 266.5 106.6Q267.4 109.8 268.6 112.8Q269.8 115.8 270.8 118.9Q271.7 121.9 272.6 125.1Q273.4 128.2 274.5 131.2Q275.7 134.3 276.7 137.5Q277.6 140.6 278.4 143.9Q279.2 147.1 280.8 150.4Q282.5 153.7 283.4 157.1Q284.3 160.6 285.5 164.2Q286.8 167.8 287.8 171.5Q288.8 175.3 290.0 179.2Q291.3 183.2 292.3 187.4Q293.4 191.5 295.0 196.2Q296.7 200.8 297.2 205.3Z"/>
+                                    <path id="borda-portfolio-interna" pathLength="1" d="M288.7 202.1Q289.2 206.4 288.6 210.4Q287.9 214.3 286.6 218.1Q285.2 221.8 282.8 225.0Q280.4 228.1 277.4 230.8Q274.5 233.5 270.6 235.4Q266.7 237.3 262.1 238.2Q257.4 239.1 253.5 240.3Q249.7 241.5 245.8 242.4Q242.0 243.3 238.2 244.0Q234.3 244.6 231.2 245.8Q228.0 246.9 224.8 247.9Q221.6 248.8 218.5 249.6Q215.3 250.3 212.1 250.8Q208.9 251.4 205.8 251.7Q202.7 252.0 199.9 253.1Q197.1 254.2 194.3 255.1Q191.5 256.0 188.6 256.8Q185.7 257.6 182.9 258.6Q180.1 259.7 177.2 260.7Q174.3 261.6 171.3 262.4Q168.3 263.2 165.3 264.3Q162.2 265.4 159.1 266.3Q155.9 267.2 152.7 268.0Q149.4 268.7 145.9 270.3Q142.4 271.8 138.8 272.7Q135.2 273.5 131.3 274.6Q127.5 275.7 123.1 277.5Q118.8 279.3 114.6 279.8Q110.3 280.4 106.2 280.2Q102.1 280.0 98.1 279.1Q94.2 278.2 91.0 275.8Q87.9 273.4 85.2 270.4Q82.5 267.5 80.3 264.0Q78.1 260.5 76.9 256.2Q75.6 251.9 74.3 248.0Q73.1 244.1 72.1 240.2Q71.2 236.3 70.5 232.5Q69.8 228.6 69.0 225.1Q68.3 221.6 66.9 218.7Q65.5 215.7 64.7 212.5Q64.0 209.3 62.9 206.3Q61.9 203.3 61.1 200.2Q60.3 197.2 59.6 194.2Q59.0 191.1 57.6 188.4Q56.1 185.6 55.8 182.5Q55.5 179.4 53.9 176.6Q52.3 173.8 51.4 170.8Q50.4 167.8 49.6 164.7Q48.9 161.6 47.7 158.4Q46.6 155.3 45.2 152.0Q43.8 148.7 42.5 145.2Q41.3 141.8 39.8 138.1Q38.3 134.4 37.5 130.6Q36.7 126.9 35.1 122.7Q33.6 118.6 32.8 114.4Q32.0 110.2 32.0 106.0Q31.9 101.8 32.6 97.8Q33.3 93.8 34.6 90.0Q36.0 86.2 38.4 83.0Q40.9 79.8 43.5 76.8Q46.1 73.7 49.2 71.2Q52.4 68.6 56.0 66.6Q59.6 64.6 64.0 63.6Q68.3 62.6 72.7 61.9Q77.0 61.2 80.6 60.1Q84.3 58.9 88.2 58.5Q92.1 58.0 95.6 57.4Q99.2 56.8 102.5 56.0Q105.8 55.2 109.0 54.6Q112.3 54.0 115.3 53.2Q118.4 52.4 121.6 52.2Q124.9 52.0 127.8 51.0Q130.7 50.1 133.7 49.8Q136.8 49.5 139.7 48.4Q142.6 47.3 145.5 46.4Q148.5 45.4 151.5 45.1Q154.6 44.8 157.7 43.7Q160.8 42.6 163.9 42.2Q167.1 41.8 170.4 40.5Q173.7 39.3 177.2 38.2Q180.6 37.2 184.1 36.8Q187.6 36.5 191.4 35.4Q195.3 34.3 199.4 33.0Q203.6 31.6 207.6 31.5Q211.5 31.4 215.4 32.0Q219.2 32.6 222.8 33.9Q226.4 35.2 229.5 37.5Q232.5 39.8 235.4 42.3Q238.2 44.8 240.0 48.6Q241.8 52.4 243.3 56.3Q244.7 60.1 245.6 64.3Q246.4 68.5 247.3 72.3Q248.1 76.0 249.5 79.2Q250.8 82.3 251.6 85.7Q252.3 89.2 253.6 92.0Q255.0 94.9 255.7 98.0Q256.4 101.2 257.0 104.3Q257.5 107.5 258.3 110.4Q259.0 113.3 260.1 116.1Q261.2 118.9 262.1 121.7Q263.0 124.5 263.8 127.4Q264.6 130.3 265.6 133.1Q266.7 135.9 267.7 138.8Q268.6 141.7 269.4 144.7Q270.2 147.7 271.8 150.7Q273.4 153.8 274.3 156.9Q275.2 160.1 276.5 163.5Q277.7 166.8 278.8 170.3Q279.8 173.8 281.1 177.5Q282.4 181.3 283.5 185.2Q284.6 189.1 286.4 193.5Q288.1 197.9 288.7 202.1Z"/>
+                                </defs>
+                                <use class="halo-cartao" href="#borda-portfolio-externa"/>
+                                <use class="filete-cartao filete-externo" href="#borda-portfolio-externa"/>
+                                <use class="filete-cartao filete-interno" href="#borda-portfolio-interna"/>
+                            </svg>
+                        </span>
+                    </button>
+                    <button type="button" class="cartao-orbita" data-posicao="anterior"
+                        data-titulo="O Almox" data-link="O-Almox/demo.html" aria-pressed="false"
+                        style="--x-principal: 30.625%; --pivo: 91.55% 70.36%">
+                        <span class="arte-cartao">
+                            <img src="imagens/cartoes/almox.webp?v=2" alt="O Almox" width="327" height="285" draggable="false">
+                            <svg class="contornos-cartao" viewBox="0 0 327 285" aria-hidden="true">
+                                <defs>
+                                    <path id="borda-almox-externa" pathLength="1" d="M295.3 194.5Q293.8 198.2 291.7 201.5Q289.6 204.9 286.4 207.7Q283.3 210.4 278.8 212.1Q274.2 213.8 270.1 215.4Q266.0 216.9 261.9 218.2Q257.8 219.4 254.5 221.0Q251.1 222.6 247.8 223.9Q244.4 225.2 241.0 226.3Q237.7 227.3 234.6 228.6Q231.6 229.8 228.5 230.8Q225.4 231.8 222.3 232.6Q219.3 233.5 216.4 234.5Q213.6 235.6 210.7 236.4Q207.9 237.3 205.4 239.0Q202.9 240.6 199.9 241.1Q197.0 241.7 194.3 243.0Q191.6 244.4 188.8 245.1Q185.9 245.8 183.1 246.8Q180.2 247.9 177.3 248.8Q174.4 249.6 171.4 250.9Q168.4 252.1 165.4 253.6Q162.3 255.2 159.0 256.6Q155.7 257.9 152.3 259.1Q148.9 260.3 145.3 261.8Q141.6 263.2 137.9 264.0Q134.2 264.7 130.5 264.8Q126.8 264.8 123.1 264.6Q119.3 264.4 116.1 262.6Q113.0 260.8 109.7 259.3Q106.4 257.8 103.7 255.3Q101.0 252.7 99.0 249.2Q97.1 245.7 95.4 242.1Q93.8 238.5 92.1 235.3Q90.4 232.2 88.9 228.9Q87.5 225.7 86.3 222.5Q85.1 219.2 83.8 216.3Q82.4 213.4 81.3 210.4Q80.1 207.5 78.8 204.8Q77.5 202.1 75.9 199.7Q74.2 197.2 73.2 194.4Q72.2 191.7 70.9 189.1Q69.6 186.5 68.9 183.6Q68.2 180.8 67.2 178.1Q66.2 175.4 64.4 172.9Q62.6 170.4 61.9 167.5Q61.2 164.7 59.7 161.9Q58.1 159.2 56.7 156.4Q55.4 153.5 54.1 150.5Q52.9 147.5 51.4 144.4Q49.8 141.3 47.9 137.9Q46.1 134.6 44.4 131.1Q42.7 127.5 41.3 123.8Q39.8 120.1 38.6 116.2Q37.4 112.3 36.9 108.3Q36.4 104.4 36.6 100.5Q36.9 96.6 37.8 92.9Q38.7 89.2 40.8 86.0Q42.8 82.7 45.0 79.6Q47.2 76.6 50.4 74.2Q53.6 71.8 56.9 69.6Q60.2 67.5 63.9 65.9Q67.6 64.3 71.4 63.0Q75.1 61.8 78.5 60.4Q81.9 59.1 85.3 58.0Q88.7 56.9 92.1 56.1Q95.4 55.2 98.5 54.2Q101.6 53.2 104.7 52.4Q107.7 51.5 110.6 50.5Q113.4 49.4 116.0 48.1Q118.7 46.8 121.4 45.6Q124.1 44.4 127.1 43.9Q130.0 43.3 132.8 42.4Q135.6 41.6 138.4 40.4Q141.1 39.2 143.9 38.2Q146.8 37.1 149.7 36.2Q152.6 35.4 155.6 34.1Q158.6 32.9 161.6 31.9Q164.7 30.8 168.0 29.4Q171.2 28.1 174.6 26.9Q178.0 25.7 181.5 24.7Q185.0 23.7 188.8 22.5Q192.6 21.2 196.5 20.2Q200.5 19.2 204.2 19.4Q208.0 19.6 211.8 20.0Q215.6 20.5 219.0 22.0Q222.4 23.6 225.2 26.2Q228.0 28.8 230.6 31.6Q233.2 34.3 235.6 37.1Q237.9 40.0 239.2 44.1Q240.4 48.2 242.0 51.5Q243.6 54.9 244.9 58.2Q246.2 61.6 247.6 64.6Q249.1 67.7 250.3 70.7Q251.6 73.8 253.0 76.6Q254.5 79.4 255.7 82.3Q257.0 85.2 258.1 88.1Q259.2 91.0 260.6 93.7Q261.9 96.4 263.2 99.2Q264.4 102.0 265.9 104.7Q267.4 107.4 268.8 110.2Q270.2 113.0 270.9 116.0Q271.7 119.1 273.2 121.9Q274.8 124.8 276.2 127.9Q277.6 130.9 279.8 134.0Q282.1 137.1 283.1 140.5Q284.2 143.8 285.5 147.3Q286.9 150.8 289.1 154.5Q291.2 158.3 293.1 162.3Q295.1 166.3 296.7 170.6Q298.4 174.8 298.8 179.0Q299.2 183.2 298.0 187.0Q296.7 190.8 295.3 194.5Z"/>
+                                    <path id="borda-almox-interna" pathLength="1" d="M287.5 191.4Q286.1 194.9 284.1 198.0Q282.1 201.2 279.0 203.7Q276.0 206.3 271.6 207.8Q267.2 209.2 263.2 210.6Q259.2 212.0 255.3 213.1Q251.3 214.1 248.1 215.5Q244.9 216.9 241.7 218.1Q238.5 219.2 235.3 220.1Q232.1 221.0 229.3 222.1Q226.4 223.2 223.5 224.1Q220.6 224.9 217.8 225.6Q214.9 226.3 212.3 227.2Q209.6 228.2 207.0 229.0Q204.3 229.7 202.0 231.3Q199.8 232.8 197.0 233.3Q194.3 233.7 191.9 235.0Q189.4 236.3 186.8 236.9Q184.1 237.6 181.5 238.6Q178.9 239.6 176.2 240.4Q173.5 241.3 170.8 242.5Q168.1 243.7 165.2 245.3Q162.4 246.8 159.3 248.2Q156.3 249.6 153.1 250.8Q149.9 252.0 146.5 253.5Q143.1 255.0 139.6 255.8Q136.1 256.6 132.7 256.7Q129.2 256.8 125.7 256.7Q122.2 256.6 119.2 254.8Q116.2 253.1 113.2 251.7Q110.1 250.3 107.6 247.9Q105.1 245.4 103.4 242.0Q101.6 238.6 100.2 235.2Q98.7 231.8 97.2 228.7Q95.7 225.7 94.4 222.6Q93.1 219.5 92.1 216.4Q91.1 213.3 89.9 210.6Q88.7 207.9 87.7 205.1Q86.8 202.3 85.6 199.9Q84.3 197.4 82.9 195.1Q81.4 192.8 80.5 190.3Q79.6 187.7 78.4 185.3Q77.2 182.9 76.6 180.3Q76.0 177.6 75.1 175.2Q74.1 172.7 72.4 170.4Q70.7 168.1 70.0 165.5Q69.4 162.9 67.9 160.4Q66.4 157.9 65.1 155.3Q63.7 152.6 62.5 149.9Q61.3 147.1 59.7 144.2Q58.2 141.3 56.3 138.3Q54.4 135.2 52.7 131.9Q51.0 128.6 49.6 125.1Q48.1 121.6 46.8 117.9Q45.5 114.2 45.0 110.5Q44.4 106.8 44.6 103.1Q44.7 99.5 45.6 96.0Q46.4 92.5 48.4 89.5Q50.3 86.5 52.4 83.6Q54.5 80.7 57.6 78.5Q60.7 76.3 63.8 74.3Q67.0 72.4 70.5 71.0Q74.1 69.6 77.7 68.5Q81.3 67.4 84.5 66.3Q87.8 65.1 91.0 64.1Q94.2 63.2 97.4 62.5Q100.6 61.8 103.5 60.9Q106.4 60.1 109.2 59.4Q112.1 58.7 114.7 57.8Q117.4 56.8 119.8 55.6Q122.2 54.4 124.7 53.3Q127.2 52.2 130.0 51.7Q132.7 51.3 135.3 50.5Q137.9 49.7 140.4 48.5Q142.9 47.4 145.5 46.4Q148.1 45.4 150.8 44.6Q153.5 43.7 156.2 42.5Q158.9 41.3 161.8 40.2Q164.6 39.2 167.6 37.8Q170.6 36.4 173.8 35.2Q176.9 34.0 180.2 33.0Q183.5 32.0 187.1 30.7Q190.6 29.4 194.3 28.3Q198.1 27.3 201.6 27.4Q205.2 27.5 208.7 27.8Q212.3 28.2 215.5 29.6Q218.7 31.1 221.2 33.6Q223.8 36.1 226.2 38.7Q228.6 41.3 230.8 44.1Q233.0 46.8 234.1 50.7Q235.1 54.7 236.5 57.9Q237.9 61.1 239.1 64.3Q240.2 67.5 241.5 70.3Q242.8 73.2 243.9 76.1Q245.0 79.0 246.3 81.6Q247.6 84.2 248.7 86.9Q249.9 89.5 250.8 92.2Q251.8 94.9 253.1 97.5Q254.3 100.0 255.5 102.6Q256.6 105.1 258.0 107.6Q259.5 110.1 260.8 112.7Q262.1 115.3 262.8 118.0Q263.5 120.8 265.0 123.5Q266.5 126.2 267.9 129.0Q269.3 131.8 271.5 134.6Q273.7 137.5 274.8 140.6Q275.8 143.7 277.2 147.0Q278.6 150.2 280.7 153.8Q282.9 157.3 284.9 161.1Q286.8 164.8 288.5 168.9Q290.2 172.9 290.7 176.8Q291.2 180.8 290.0 184.4Q288.8 187.9 287.5 191.4Z"/>
+                                </defs>
+                                <use class="halo-cartao" href="#borda-almox-externa"/>
+                                <use class="filete-cartao filete-externo" href="#borda-almox-externa"/>
+                                <use class="filete-cartao filete-interno" href="#borda-almox-interna"/>
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+                <span class="brilho-toque" aria-hidden="true"></span>
+                <a class="abrir-projeto" href="PainelCorp/Index.html"
+                    aria-label="Abrir Painel corporativo">Abrir projeto <span aria-hidden="true">↗</span></a>
             </div>
         </section>
 
         <section id="contatos" class="contatos">
             <h2>Contatos</h2>
-
-            <p class="descricao-contato">
-                Para conhecer meus projetos e acompanhar novas publicações,
-                acesse meu perfil no GitHub.
-            </p>
-
-            <a
-                class="botao"
-                href="https://github.com/RicardoPasternack"
-                target="_blank"
-                rel="noopener"
-            >
-                Meu GitHub
-            </a>
+            <div class="links-contato">
+                <a href="mailto:ricardo@pasternack.dev"><span class="icone-contato"><svg class="icone-social" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg></span>ricardo@pasternack.dev</a>
+                <a href="https://www.linkedin.com/in/ricardopasternack/" target="_blank" rel="noopener"><span class="icone-contato"><svg class="icone-social" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="2.3"/><path d="M2 8h4v14H2zm7 0h4v2a5 5 0 0 1 9 3v9h-4v-8a2.5 2.5 0 0 0-5 0v8H9z"/></svg></span>/ricardopasternack</a>
+                <a class="botao" href="https://github.com/RicardoPasternack" target="_blank" rel="noopener"><svg class="icone-social" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.4-5.5-6A4.7 4.7 0 0 1 5.5 8c-.1-.3-.5-1.5.2-3.2 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.3 2.9.2 3.2a4.7 4.7 0 0 1 1.2 3.3c0 4.6-2.8 5.7-5.5 6 .5.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 0z"/></svg> Meu GitHub <span aria-hidden="true">↗</span></a>
+            </div>
         </section>
 
     </main>
@@ -267,10 +193,14 @@
         ↑
     </a>
 
-    <footer>
-        <p>
-            &copy; <span id="ano-atual"></span> Ricardo Pasternack
-        </p>
+    <footer class="rodape">
+        <a class="logo" href="#inicio" aria-label="Voltar ao início"><svg class="icone-marca" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0 24 6 12 12 0 6zm-9 10 9 4.5 9-4.5 3 1.5-12 6-12-6zm0 6 9 4.5 9-4.5 3 1.5-12 6-12-6z"/></svg> Ricardo</a>
+        <p>&copy; <span id="ano-atual"></span> Ricardo Pasternack</p>
+        <div class="links-rodape">
+            <a href="https://github.com/RicardoPasternack" target="_blank" rel="noopener" aria-label="GitHub"><svg class="icone-social" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.4-5.5-6A4.7 4.7 0 0 1 5.5 8c-.1-.3-.5-1.5.2-3.2 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.3 2.9.2 3.2a4.7 4.7 0 0 1 1.2 3.3c0 4.6-2.8 5.7-5.5 6 .5.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 0z"/></svg></a>
+            <a href="https://www.linkedin.com/in/ricardopasternack/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="icone-social" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="2.3"/><path d="M2 8h4v14H2zm7 0h4v2a5 5 0 0 1 9 3v9h-4v-8a2.5 2.5 0 0 0-5 0v8H9z"/></svg></a>
+            <a href="mailto:ricardo@pasternack.dev" aria-label="E-mail"><svg class="icone-social" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg></a>
+        </div>
     </footer>
 </body>
 </html>
