@@ -3,6 +3,40 @@ import { FilesetResolver, HandLandmarker } from "./camera/vision_bundle.mjs";
 import { createRelief } from "./relevo.js";
 
 let relief;
+let finger, touchFrame = 0, touchStrength = 0;
+function animateTouch() {
+    if (finger && touchStrength) relief.grab(finger.x, finger.y);
+    if (relief.draw(touchStrength)) touchFrame = requestAnimationFrame(animateTouch);
+    else touchFrame = 0;
+}
+function releaseTouch() {
+    finger = undefined;
+    touchStrength = 0;
+}
+window.addEventListener("touchstart", event => {
+    releaseTouch();
+    if (event.touches.length !== 1) return;
+    const { clientX:x, clientY:y } = event.touches[0];
+    finger = { startX:x, startY:y, x, y };
+}, { passive:true });
+window.addEventListener("touchmove", event => {
+    if (!finger || event.touches.length !== 1) return;
+    const { clientX:x, clientY:y } = event.touches[0];
+    const moved = Math.hypot(x - finger.startX, y - finger.startY);
+    if (moved < 7 && !touchStrength) return;
+    relief ??= createRelief();
+    relief.aim();
+    Object.assign(finger, { x, y });
+    touchStrength = Math.min(1, .25 + moved / 130);
+    if (!touchFrame) touchFrame = requestAnimationFrame(animateTouch);
+}, { passive:true });
+window.addEventListener("touchend", releaseTouch, { passive:true });
+window.addEventListener("touchcancel", releaseTouch, { passive:true });
+window.addEventListener("pagehide", () => {
+    cancelAnimationFrame(touchFrame);
+    touchFrame = 0;
+    releaseTouch();
+});
 const assets = new URL("./camera/", import.meta.url);
 const video = document.createElement("video");
 video.muted = true;
@@ -22,7 +56,7 @@ function informar(texto) {
 }
 
 function stop() {
-    relief?.reset();
+    if (!touchFrame) relief?.reset();
     session++;
     cancelAnimationFrame(frame);
     stream?.getTracks().forEach(track => track.stop());
@@ -37,6 +71,12 @@ function trackHand(detector) {
     let strength = 0;
     let anchor, previousTime = -1, lastSeen = -Infinity;
     function update(now) {
+        if (finger || touchFrame) {
+            anchor = undefined;
+            strength = 0;
+            frame = requestAnimationFrame(tick);
+            return;
+        }
         if (video.readyState >= 2 && previousTime !== video.currentTime) {
             previousTime = video.currentTime;
             const result = detector.detectForVideo(video, now);

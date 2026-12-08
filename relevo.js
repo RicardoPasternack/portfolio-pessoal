@@ -67,9 +67,12 @@ export function createRelief() {
         const hit = document.elementFromPoint(x,y);
         const surface = hit?.closest("article,header,footer,section,main > *") || hit?.closest("main");
         if (!surface) return false;
-        reset();
-        target = surface;
-        previousFilter = surface.style.filter;
+        if (target !== surface) {
+            reset();
+            target = surface;
+            previousFilter = surface.style.filter;
+            surface.style.filter = "url(#relevo-pinca)";
+        }
         const rect = surface.getBoundingClientRect();
         localX = x - rect.left;
         localY = y - rect.top;
@@ -80,7 +83,6 @@ export function createRelief() {
             layer.setAttribute("width",diameter);
             layer.setAttribute("height",diameter);
         }
-        surface.style.filter = "url(#relevo-pinca)";
         return true;
     }
     return {
@@ -90,11 +92,12 @@ export function createRelief() {
             if (!pointer.hidden) pointer.style.transform = "translate(" + (x-4) + "px," + (y-4) + "px)";
         },
         draw(goal) {
-            if (!target) return;
+            if (!target) return false;
             amount += (goal - amount) * .23;
-            if (!goal && amount < .015) { reset(); return; }
+            if (!goal && amount < .015) { reset(); return false; }
             displacement.setAttribute("scale", (diameter * .76 * amount).toFixed(2));
             opacity.setAttribute("slope", amount.toFixed(3));
+            return true;
         }
     };
 }
