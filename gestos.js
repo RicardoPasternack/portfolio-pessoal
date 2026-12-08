@@ -4,6 +4,16 @@ import { createRelief } from "./relevo.js";
 
 let relief;
 let finger, touchFrame = 0, touchStrength = 0;
+function scrollDrag(anchor, y, gain = 1) {
+    const delta = anchor.lastY - y;
+    if (Math.abs(delta) < 2) return;
+    window.scrollBy({top:delta * gain, behavior:"instant"});
+    anchor.lastY = y;
+}
+function midpoint(touches) {
+    const [a,b] = touches;
+    return { x:(a.clientX+b.clientX)/2, y:(a.clientY+b.clientY)/2 };
+}
 function animateTouch() {
     if (finger && touchStrength) relief.grab(finger.x, finger.y);
     if (relief.draw(touchStrength)) touchFrame = requestAnimationFrame(animateTouch);
@@ -15,11 +25,30 @@ function releaseTouch() {
 }
 window.addEventListener("touchstart", event => {
     releaseTouch();
+    if (event.touches.length === 2 && event.cancelable) {
+        const {x,y} = midpoint(event.touches);
+        const over = document.elementFromPoint(x,y);
+        if (!over?.closest("main,header,footer")) return;
+        relief ??= createRelief();
+        if (!relief.grab(x,y)) return;
+        event.preventDefault();
+        finger = { pair:true, x, y, lastY:y };
+        touchStrength = .55;
+        if (!touchFrame) touchFrame = requestAnimationFrame(animateTouch);
+        return;
+    }
     if (event.touches.length !== 1) return;
     const { clientX:x, clientY:y } = event.touches[0];
     finger = { startX:x, startY:y, x, y };
-}, { passive:true });
+}, { passive:false });
 window.addEventListener("touchmove", event => {
+    if (finger?.pair && event.touches.length === 2) {
+        if (!event.cancelable) { releaseTouch(); return; }
+        event.preventDefault();
+        Object.assign(finger, midpoint(event.touches));
+        scrollDrag(finger, finger.y);
+        return;
+    }
     if (!finger || event.touches.length !== 1) return;
     const { clientX:x, clientY:y } = event.touches[0];
     const moved = Math.hypot(x - finger.startX, y - finger.startY);
@@ -29,7 +58,7 @@ window.addEventListener("touchmove", event => {
     Object.assign(finger, { x, y });
     touchStrength = Math.min(1, .25 + moved / 130);
     if (!touchFrame) touchFrame = requestAnimationFrame(animateTouch);
-}, { passive:true });
+}, { passive:false });
 window.addEventListener("touchend", releaseTouch, { passive:true });
 window.addEventListener("touchcancel", releaseTouch, { passive:true });
 window.addEventListener("pagehide", () => {
@@ -94,11 +123,13 @@ function trackHand(detector) {
                 const palmWidth = Math.max(1, Math.hypot((hand[5].x-hand[17].x)*video.videoWidth,
                     (hand[5].y-hand[17].y)*video.videoHeight));
                 if (pinch < (anchor ? .6 : .38)) {
-                    if (!anchor && relief.grab(x,y)) anchor = { palmWidth, side };
+                    if (!anchor && relief.grab(x,y)) anchor = { palmWidth, side, lastY:y };
                     relief.aim();
                     if (anchor) {
+                        scrollDrag(anchor, y, 1.7);
+                        relief.grab(x,y);
                         strength = Math.min(1, Math.max(.23, .36 + 2.4*(palmWidth/anchor.palmWidth - 1)));
-                        informar("Pinça ativa. Aproxime a mão da câmera para ampliar.");
+                        informar("Pinça ativa. Mova para cima ou para baixo para rolar.");
                     }
                 } else {
                     anchor = undefined;
