@@ -5,10 +5,17 @@ import { createRelief } from "./relevo.js";
 let relief;
 let finger, touchFrame = 0, touchStrength = 0;
 const guiaPinca = document.querySelector(".guia-pinca");
+let pinchScrollStart;
+window.addEventListener("scroll", () => {
+    if (pinchScrollStart !== undefined && window.scrollY !== pinchScrollStart && guiaPinca) {
+        guiaPinca.hidden = true;
+    }
+}, { passive:true });
 function scrollDrag(anchor, y, gain = 1) {
     const delta = anchor.lastY - y;
     if (Math.abs(delta) < 2) return;
     const before = window.scrollY;
+    pinchScrollStart = before;
     window.scrollBy({top:delta * gain, behavior:"instant"});
     if (window.scrollY !== before && guiaPinca) guiaPinca.hidden = true;
     anchor.lastY = y;
@@ -25,16 +32,18 @@ function animateTouch() {
 function releaseTouch() {
     finger = undefined;
     touchStrength = 0;
+    pinchScrollStart = undefined;
 }
 window.addEventListener("touchstart", event => {
     releaseTouch();
-    if (event.touches.length === 2 && event.cancelable) {
+    if (event.touches.length === 2) {
         const {x,y} = midpoint(event.touches);
         if (event.target.closest?.("aside,input,textarea,select")) return;
         relief ??= createRelief();
         relief.grab(x,y);
-        event.preventDefault();
+        if (event.cancelable) event.preventDefault();
         finger = { pair:true, x, y, lastY:y };
+        pinchScrollStart = window.scrollY;
         touchStrength = .55;
         if (!touchFrame) touchFrame = requestAnimationFrame(animateTouch);
         return;
@@ -45,7 +54,7 @@ window.addEventListener("touchstart", event => {
 }, { passive:false });
 window.addEventListener("touchmove", event => {
     if (finger?.pair && event.touches.length === 2) {
-        if (!event.cancelable) { releaseTouch(); return; }
+        if (!event.cancelable) return;
         event.preventDefault();
         Object.assign(finger, midpoint(event.touches));
         scrollDrag(finger, finger.y);
@@ -138,6 +147,7 @@ function trackHand(detector) {
                     informar("Pinça ativa. Mova para cima ou para baixo para rolar.");
                 } else {
                     anchor = undefined;
+                    pinchScrollStart = undefined;
                     strength = 0;
                     relief.aim(x,y);
                     informar("Mire com os dedos e faça uma pinça para ampliar.");
@@ -146,6 +156,7 @@ function trackHand(detector) {
         }
         if (now - lastSeen > 220) {
             anchor = undefined;
+            pinchScrollStart = undefined;
             strength = 0;
             relief.aim();
             informar("Nenhuma mão detectada. Confira a imagem acima.");

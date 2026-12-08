@@ -435,6 +435,7 @@ footer p
     border-radius: .65rem;
     font: 600 .75rem/1.35 system-ui, sans-serif;
 }
+.guia-pinca[hidden] { display: none; }
 .guia-pinca summary {
     display: grid;
     justify-items: center;
