@@ -1,6 +1,7 @@
 import { FilesetResolver, HandLandmarker } from "./camera/vision_bundle.mjs";
 
 import { createRelief } from "./relevo.js";
+import { holdProject, selectProject } from "./projetos-orbita.js";
 
 let relief;
 let finger, touchFrame = 0, touchStrength = 0;
@@ -96,6 +97,7 @@ function informar(texto) {
 }
 
 function stop() {
+    holdProject();
     if (!touchFrame) relief?.reset();
     session++;
     cancelAnimationFrame(frame);
@@ -112,6 +114,7 @@ function trackHand(detector) {
     let anchor, previousTime = -1, lastSeen = -Infinity;
     function update(now) {
         if (finger || touchFrame) {
+            holdProject();
             anchor = undefined;
             strength = 0;
             frame = requestAnimationFrame(tick);
@@ -138,14 +141,27 @@ function trackHand(detector) {
                     pinch = Math.min(spatial, .7 * pinch + .3 * spatial);
                 }
                 if (pinch < (anchor ? .66 : .43)) {
-                    if (!anchor) anchor = { palmWidth, lastY:y, filteredY:y };
-                    relief.aim();
-                    anchor.filteredY += (y - anchor.filteredY) * .65;
-                    scrollDrag(anchor, anchor.filteredY, 2.8);
-                    relief.grab(x,y);
-                    strength = Math.min(1, Math.max(.23, .36 + 2.4*(palmWidth/anchor.palmWidth - 1)));
-                    informar("Pinça ativa. Mova para cima ou para baixo para rolar.");
+                    const tipX = (1 - hand[8].x) * (innerWidth - 1);
+                    const tipY = hand[8].y * (innerHeight - 1);
+                    if (!anchor) {
+                        anchor = { palmWidth, lastY:y, filteredY:y, card:selectProject(tipX, tipY) };
+                    }
+                    if (anchor.card && !anchor.card.hidden) {
+                        holdProject(anchor.card, tipX, tipY);
+                        relief.reset();
+                        relief.aim(tipX, tipY);
+                        strength = 0;
+                        informar("Projeto selecionado. Abra a pinça para devolver o card.");
+                    } else {
+                        relief.aim();
+                        anchor.filteredY += (y - anchor.filteredY) * .65;
+                        scrollDrag(anchor, anchor.filteredY, 2.8);
+                        relief.grab(x,y);
+                        strength = Math.min(1, Math.max(.23, .36 + 2.4*(palmWidth/anchor.palmWidth - 1)));
+                        informar("Pinça ativa. Mova para cima ou para baixo para rolar.");
+                    }
                 } else {
+                    holdProject();
                     anchor = undefined;
                     pinchScrollStart = undefined;
                     strength = 0;
@@ -155,6 +171,7 @@ function trackHand(detector) {
             }
         }
         if (now - lastSeen > 220) {
+            holdProject();
             anchor = undefined;
             pinchScrollStart = undefined;
             strength = 0;

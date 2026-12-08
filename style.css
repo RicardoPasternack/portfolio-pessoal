@@ -464,3 +464,47 @@ footer p
 @media (prefers-reduced-motion: reduce) {
     .guia-pinca summary span { animation: none; background-position-x: 50%; }
 }
+
+.lista-projetos {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: radial-gradient(ellipse at center, #382012 0%, #14100e 44%, #101010 75%);
+    border-radius: 1.25rem;
+    perspective: 1000px;
+}
+.lista-projetos::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: -70%;
+    background: repeating-conic-gradient(from var(--wheel, 0rad), transparent 0deg 26deg, #ff8a281d 29deg, #ff9a3766 30deg, transparent 32deg 45deg);
+    mask-image: radial-gradient(circle, transparent 2%, black 31%, transparent 66%);
+}
+.projeto-previa {
+    width: 100%;
+    aspect-ratio: 16 / 8;
+    object-fit: cover;
+    object-position: top;
+    border-radius: .6rem;
+    border: 1px solid #754522;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .lista-projetos {
+        grid-template-columns: 1fr;
+        place-items: center;
+        padding: clamp(5rem, 13vw, 7rem) 0;
+    }
+    .lista-projetos .projeto {
+        grid-area: 1 / 1;
+        width: min(29rem, 68%);
+        padding: clamp(.75rem, 2vw, 1.5rem);
+        transform: translate(var(--x, 0), var(--y, 0)) rotateY(var(--tilt, 0deg)) scale(var(--size, 1));
+        transition: border-color .2s, box-shadow .2s;
+    }
+    .lista-projetos .projeto-pinçado {
+        border-color: #ff9f43;
+        box-shadow: 0 0 1.7rem #ff7d2a90;
+    }
+    .lista-projetos .projeto:focus-within { z-index: 10 !important; }
+}
