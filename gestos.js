@@ -16,7 +16,7 @@ function midpoint(touches) {
 }
 function animateTouch() {
     if (finger && touchStrength) relief.grab(finger.x, finger.y);
-    if (relief.draw(touchStrength)) touchFrame = requestAnimationFrame(animateTouch);
+    if (relief.draw(touchStrength) || (finger && touchStrength)) touchFrame = requestAnimationFrame(animateTouch);
     else touchFrame = 0;
 }
 function releaseTouch() {
@@ -27,10 +27,9 @@ window.addEventListener("touchstart", event => {
     releaseTouch();
     if (event.touches.length === 2 && event.cancelable) {
         const {x,y} = midpoint(event.touches);
-        const over = document.elementFromPoint(x,y);
-        if (!over?.closest("main,header,footer")) return;
+        if (event.target.closest?.("aside,input,textarea,select")) return;
         relief ??= createRelief();
-        if (!relief.grab(x,y)) return;
+        relief.grab(x,y);
         event.preventDefault();
         finger = { pair:true, x, y, lastY:y };
         touchStrength = .55;
@@ -111,26 +110,29 @@ function trackHand(detector) {
             const result = detector.detectForVideo(video, now);
             const hand = result.landmarks[0];
             const points = result.worldLandmarks[0];
-            if (hand && points) {
-                const side = result.handedness[0]?.[0]?.categoryName;
-                if (anchor && anchor.side !== side) { anchor = undefined; strength = 0; }
+            if (hand) {
+                if (now - lastSeen > 220) anchor = undefined;
                 lastSeen = now;
-                const distance = (a, b) => Math.hypot(points[a].x - points[b].x,
-                    points[a].y - points[b].y, points[a].z - points[b].z);
-                const pinch = distance(4, 8) / Math.max(0.001, distance(5, 17));
+                const projected = (a,b) => Math.hypot((hand[a].x-hand[b].x)*video.videoWidth,
+                    (hand[a].y-hand[b].y)*video.videoHeight);
                 const x = (1 - (hand[4].x + hand[8].x) / 2) * (innerWidth - 1);
                 const y = (hand[4].y + hand[8].y) / 2 * (innerHeight - 1);
-                const palmWidth = Math.max(1, Math.hypot((hand[5].x-hand[17].x)*video.videoWidth,
-                    (hand[5].y-hand[17].y)*video.videoHeight));
-                if (pinch < (anchor ? .6 : .38)) {
-                    if (!anchor && relief.grab(x,y)) anchor = { palmWidth, side, lastY:y };
+                const palmWidth = Math.max(1, projected(5,17), projected(0,9)*.8);
+                let pinch = projected(4,8) / palmWidth;
+                if (points) {
+                    const distance = (a,b) => Math.hypot(points[a].x-points[b].x,
+                        points[a].y-points[b].y,points[a].z-points[b].z);
+                    const spatial = distance(4,8) / Math.max(.001,distance(5,17));
+                    pinch = Math.min(spatial, .7 * pinch + .3 * spatial);
+                }
+                if (pinch < (anchor ? .66 : .43)) {
+                    if (!anchor) anchor = { palmWidth, lastY:y, filteredY:y };
                     relief.aim();
-                    if (anchor) {
-                        scrollDrag(anchor, y, 1.7);
-                        relief.grab(x,y);
-                        strength = Math.min(1, Math.max(.23, .36 + 2.4*(palmWidth/anchor.palmWidth - 1)));
-                        informar("Pinça ativa. Mova para cima ou para baixo para rolar.");
-                    }
+                    anchor.filteredY += (y - anchor.filteredY) * .65;
+                    scrollDrag(anchor, anchor.filteredY, 2.8);
+                    relief.grab(x,y);
+                    strength = Math.min(1, Math.max(.23, .36 + 2.4*(palmWidth/anchor.palmWidth - 1)));
+                    informar("Pinça ativa. Mova para cima ou para baixo para rolar.");
                 } else {
                     anchor = undefined;
                     strength = 0;
@@ -139,7 +141,7 @@ function trackHand(detector) {
                 }
             }
         }
-        if (now - lastSeen > 180) {
+        if (now - lastSeen > 220) {
             anchor = undefined;
             strength = 0;
             relief.aim();
