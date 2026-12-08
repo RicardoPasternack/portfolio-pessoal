@@ -423,3 +423,43 @@ footer p
     outline: 3px solid var(--cor-texto);
     outline-offset: 3px;
 }
+.guia-pinca {
+    position: fixed;
+    z-index: 12;
+    right: max(.4rem, env(safe-area-inset-right));
+    top: 42%;
+    box-sizing: border-box;
+    color: #ffe3a2;
+    background: #18140f;
+    border: 1px solid #9b753a;
+    border-radius: .65rem;
+    font: 600 .75rem/1.35 system-ui, sans-serif;
+}
+.guia-pinca summary {
+    display: grid;
+    justify-items: center;
+    gap: .2rem;
+    padding: .35rem;
+    cursor: pointer;
+    list-style: none;
+}
+.guia-pinca summary::-webkit-details-marker { display: none; }
+.guia-pinca summary:focus-visible { outline: 2px solid #ffdf88; }
+.guia-pinca summary span {
+    display: block;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: .35rem;
+    background: #100e0b url("imagens/guia-pinca.webp") left center / 300% 100% no-repeat;
+    animation: ensinar-pinca 2.8s step-end infinite;
+}
+@keyframes ensinar-pinca {
+    0%, 100% { background-position-x: 0%; }
+    33% { background-position-x: 50%; }
+    65% { background-position-x: 100%; }
+}
+.guia-pinca[open] { width: min(15rem, 80vw); }
+.guia-pinca[open] p { margin: .6rem .85rem .85rem; font-weight: 400; }
+@media (prefers-reduced-motion: reduce) {
+    .guia-pinca summary span { animation: none; background-position-x: 50%; }
+}

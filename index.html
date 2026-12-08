@@ -59,12 +59,16 @@
         type="image/png"
         href="imagens/logo.png"
     >
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=3">
     <script src="script.js" defer></script>
-    <script type="module" src="gestos.js?v=3"></script>
+    <script type="module" src="gestos.js?v=4"></script>
 </head>
 <body>
-    <img src="imagens/guia-pinca.svg" alt="Junte o polegar e o indicador e levante a mão para rolar" width="68" height="88" style="position:fixed;right:max(6px,env(safe-area-inset-right));top:46%;z-index:10;pointer-events:none">
+    <details class="guia-pinca">
+        <summary><span aria-hidden="true"></span>Pinçar e rolar</summary>
+        <p><strong>Pela câmera</strong><br>Junte o polegar e o indicador. Mantenha a pinça e mova a mão para cima ou para baixo. Abra os dedos para soltar.</p>
+        <p><strong>Na tela</strong><br>Encoste dois dedos e deslize os dois juntos para rolar.</p>
+    </details>
     <header>
         <a
             class="logo"

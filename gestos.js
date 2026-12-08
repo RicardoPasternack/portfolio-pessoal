@@ -4,10 +4,13 @@ import { createRelief } from "./relevo.js";
 
 let relief;
 let finger, touchFrame = 0, touchStrength = 0;
+const guiaPinca = document.querySelector(".guia-pinca");
 function scrollDrag(anchor, y, gain = 1) {
     const delta = anchor.lastY - y;
     if (Math.abs(delta) < 2) return;
+    const before = window.scrollY;
     window.scrollBy({top:delta * gain, behavior:"instant"});
+    if (window.scrollY !== before && guiaPinca) guiaPinca.hidden = true;
     anchor.lastY = y;
 }
 function midpoint(touches) {
