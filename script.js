@@ -24,72 +24,19 @@ botaoTema.addEventListener("click", function ()
     localStorage.setItem("tema", tema);
 });
 
-const linksNavegacao = document.querySelectorAll('nav a[href^="#"]');
-const secoesNavegacao = document.querySelectorAll("main section[id]");
-const cabecalho = document.querySelector(".cabecalho");
+const linksNavegacao = document.querySelectorAll('.cabecalho nav a[href^="#"]');
 
 function atualizarLinkAtivo()
 {
-    let idSecaoAtual = "inicio";
-
-    const margemRolagem = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
-    const limiteVisivel = window.scrollY + Math.max(cabecalho.offsetHeight, margemRolagem) + 2;
-    const fimDaPagina = document.documentElement.scrollHeight - window.innerHeight;
-
-    secoesNavegacao.forEach(function (secao)
-    {
-        if (limiteVisivel >= secao.offsetTop)
-        {
-            idSecaoAtual = secao.id;
-        }
-    });
-
-    if (window.scrollY >= fimDaPagina - 2)
-    {
-        const ancora = Array.from(secoesNavegacao).find(secao => "#" + secao.id === location.hash);
-        const ancoraVisivel = ancora && ancora.getBoundingClientRect().top < window.innerHeight;
-        if (ancoraVisivel)
-        {
-            idSecaoAtual = ancora.id;
-        }
-        else if (fimDaPagina > 0)
-        {
-            idSecaoAtual = secoesNavegacao[secoesNavegacao.length - 1].id;
-        }
-    }
-
-    linksNavegacao.forEach(function (link)
-    {
-        const linkRepresentaSecao =
-            link.getAttribute("href") === "#" + idSecaoAtual;
-
-        if (linkRepresentaSecao === true)
-        {
-            link.setAttribute("aria-current", "location");
-        }
-        else
-        {
-            link.removeAttribute("aria-current");
-        }
+    const alvo = location.hash || "#inicio";
+    linksNavegacao.forEach(link => {
+        if (link.hash === alvo) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
     });
 }
 
-window.addEventListener("scroll", atualizarLinkAtivo);
-window.addEventListener("resize", atualizarLinkAtivo);
 window.addEventListener("hashchange", atualizarLinkAtivo);
-
 atualizarLinkAtivo();
-
-const botaoVoltarTopo = document.querySelector("#voltar-topo");
-
-function atualizarBotaoVoltarTopo()
-{
-    botaoVoltarTopo.hidden = window.scrollY < 400;
-}
-
-window.addEventListener("scroll", atualizarBotaoVoltarTopo);
-
-atualizarBotaoVoltarTopo();
 
 const videoProjetos = document.querySelector(".tunel-projetos");
 const movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -122,8 +69,20 @@ let projetoAtual = 0;
 let esperaContato;
 let inicioArraste = null;
 let suprimirCliqueAte = 0;
-let ultimaTrocaPorRoda = -Infinity;
-let inicioToque = null;
+
+function atualizarLinkDoProjeto()
+{
+    const { link, titulo } = cartoesProjetos[projetoAtual].dataset;
+    const base = location.protocol === "file:"
+        ? document.querySelector('link[rel="canonical"]').href
+        : document.baseURI;
+
+    abrirProjeto.href = new URL(link, base);
+    abrirProjeto.setAttribute("aria-label", "Abrir " + titulo);
+    abrirProjeto.title = "Abrir " + titulo;
+}
+
+atualizarLinkDoProjeto();
 
 function selecionarProjeto(indice)
 {
@@ -145,9 +104,7 @@ function selecionarProjeto(indice)
         cartao.setAttribute("aria-pressed", String(posicao === 0));
     });
 
-    const atual = cartoesProjetos[projetoAtual];
-    abrirProjeto.href = atual.dataset.link;
-    abrirProjeto.setAttribute("aria-label", "Abrir " + atual.dataset.titulo);
+    atualizarLinkDoProjeto();
     cenaProjetos.style.setProperty("--giro-cena", [0, 8, -8][projetoAtual] + "deg");
 }
 
@@ -165,13 +122,33 @@ orbitaProjetos.addEventListener("keydown", evento => {
     cartoesProjetos[projetoAtual].focus({ preventScroll: true });
 });
 
-cenaProjetos.addEventListener("wheel", evento => {
+let impulsoRoda = 0;
+let ultimoEventoRoda = -Infinity;
+let ultimaTrocaRoda = -Infinity;
+
+window.addEventListener("wheel", evento => {
     if (evento.ctrlKey || evento.metaKey) return;
-    const delta = Math.abs(evento.deltaX) > Math.abs(evento.deltaY) ? evento.deltaX : evento.deltaY;
+
+    const delta = Math.abs(evento.deltaY) >= Math.abs(evento.deltaX) ? evento.deltaY : evento.deltaX;
+    if (!delta) return;
+
     const agora = performance.now();
-    if (Math.abs(delta) < 4 || agora - ultimaTrocaPorRoda < 420) return;
-    ultimaTrocaPorRoda = agora;
-    selecionarProjeto(projetoAtual + Math.sign(delta));
+    if (agora - ultimoEventoRoda > 160 || Math.sign(delta) !== Math.sign(impulsoRoda))
+    {
+        impulsoRoda = 0;
+    }
+    ultimoEventoRoda = agora;
+
+    const unidade = [1, 16, window.innerHeight][evento.deltaMode] ?? 1;
+    impulsoRoda += delta * unidade;
+    if (Math.abs(impulsoRoda) < 22) return;
+
+    const direcao = Math.sign(impulsoRoda);
+    impulsoRoda = 0;
+    if (agora - ultimaTrocaRoda < 420) return;
+
+    ultimaTrocaRoda = agora;
+    selecionarProjeto(projetoAtual + direcao);
 }, { passive: true });
 
 cenaProjetos.addEventListener("pointerdown", evento => {
@@ -207,21 +184,104 @@ function terminarArraste(evento)
 window.addEventListener("pointerup", terminarArraste);
 window.addEventListener("pointercancel", terminarArraste);
 
-cenaProjetos.addEventListener("touchstart", evento => {
-    const toque = evento.touches[0];
-    inicioToque = evento.touches.length === 1 ? { x: toque.clientX, y: toque.clientY } : null;
-}, { passive: true });
+const previaCamera = document.querySelector("#previa-camera");
+const estadoCamera = document.querySelector("#estado-camera");
+let sessaoCamera;
+let cameraLiberada = false;
 
-cenaProjetos.addEventListener("touchend", evento => {
-    if (!inicioToque || evento.touches.length) return;
-    const toque = evento.changedTouches[0];
-    const dx = toque.clientX - inicioToque.x;
-    const dy = toque.clientY - inicioToque.y;
-    inicioToque = null;
-    if (Math.abs(dy) > 46 && Math.abs(dy) > Math.abs(dx))
+function desligarCamera(mensagem = "")
+{
+    sessaoCamera?.abort();
+    sessaoCamera = undefined;
+    previaCamera.srcObject?.getTracks().forEach(trilha => trilha.stop());
+    previaCamera.srcObject = null;
+    previaCamera.hidden = true;
+    estadoCamera.textContent = mensagem;
+}
+
+function iniciarCameraNoToque()
+{
+    window.addEventListener("touchend", () => ligarCamera(true), { once: true, passive: true });
+}
+
+async function ligarCamera(aposToque = false)
+{
+    if (sessaoCamera || document.hidden) return;
+    if (location.protocol === "file:" || !navigator.mediaDevices?.getUserMedia)
     {
-        selecionarProjeto(projetoAtual - Math.sign(dy));
+        estadoCamera.textContent = "Gestos por câmera disponíveis em HTTPS.";
+        return;
     }
-}, { passive: true });
 
-cenaProjetos.addEventListener("touchcancel", () => { inicioToque = null; });
+    const sessao = new AbortController();
+    const iniciouComInteracao = aposToque || Boolean(navigator.userActivation?.hasBeenActive);
+    sessaoCamera = sessao;
+
+    try
+    {
+        const camera = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: { facingMode: { ideal: "user" }, width: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } }
+        });
+        if (sessao.signal.aborted || document.hidden)
+        {
+            camera.getTracks().forEach(trilha => trilha.stop());
+            if (!sessao.signal.aborted) desligarCamera();
+            return;
+        }
+
+        cameraLiberada = true;
+        previaCamera.srcObject = camera;
+        previaCamera.hidden = false;
+        camera.getVideoTracks()[0].addEventListener("ended", () => {
+            if (!sessao.signal.aborted) desligarCamera("A câmera foi desconectada.");
+        });
+
+        await previaCamera.play();
+        if (sessao.signal.aborted) return;
+
+        const { rastrearGestos } = await import("./gestos.js?v=7");
+        if (sessao.signal.aborted) return;
+        await rastrearGestos(previaCamera, sessao.signal,
+            direcao => selecionarProjeto(projetoAtual - direcao),
+            () => location.assign(abrirProjeto.href),
+            () => desligarCamera("Reconhecimento da mão indisponível."));
+
+        if (!sessao.signal.aborted) estadoCamera.textContent = "Mova a mão para os lados. Dobre e estenda o indicador para abrir.";
+    }
+    catch (erro)
+    {
+        if (sessao.signal.aborted) return;
+        if (erro.name !== "NotAllowedError")
+        {
+            desligarCamera("Gestos por câmera indisponíveis.");
+            return;
+        }
+
+        const permissao = await navigator.permissions?.query({ name: "camera" }).catch(() => null);
+        if (sessao.signal.aborted) return;
+        if (!iniciouComInteracao && permissao?.state !== "denied")
+        {
+            desligarCamera();
+            iniciarCameraNoToque();
+        }
+        else
+        {
+            cameraLiberada = false;
+            desligarCamera("Permita a câmera no navegador para usar os gestos.");
+        }
+    }
+}
+
+if (window.matchMedia("(any-pointer: coarse)").matches || navigator.maxTouchPoints > 0)
+{
+    ligarCamera();
+    window.addEventListener("pagehide", () => desligarCamera());
+    window.addEventListener("pageshow", evento => {
+        if (evento.persisted && cameraLiberada) ligarCamera();
+    });
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden && previaCamera.srcObject) desligarCamera();
+        else if (!document.hidden && cameraLiberada) ligarCamera();
+    });
+}

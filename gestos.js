@@ -1,213 +1,135 @@
-import { FilesetResolver, HandLandmarker } from "./camera/vision_bundle.mjs";
+const PONTOS_PALMA = [0, 5, 9, 13, 17];
 
-import { createRelief } from "./relevo.js";
+function extensaoDoDedo(pontos, base)
+{
+    const distancia = (a, b) => Math.hypot(
+        pontos[a].x - pontos[b].x,
+        pontos[a].y - pontos[b].y,
+        (pontos[a].z ?? 0) - (pontos[b].z ?? 0)
+    );
+    const comprimento = distancia(base, base + 1) + distancia(base + 1, base + 2)
+        + distancia(base + 2, base + 3);
 
-let relief;
-let finger, touchFrame = 0, touchStrength = 0;
-const guiaPinca = document.querySelector(".guia-pinca");
-let pinchScrollStart;
-window.addEventListener("scroll", () => {
-    if (pinchScrollStart !== undefined && window.scrollY !== pinchScrollStart && guiaPinca) {
-        guiaPinca.hidden = true;
-    }
-}, { passive:true });
-function scrollDrag(anchor, y, gain = 1) {
-    const delta = anchor.lastY - y;
-    if (Math.abs(delta) < 2) return;
-    const before = window.scrollY;
-    pinchScrollStart = before;
-    window.scrollBy({top:delta * gain, behavior:"instant"});
-    if (window.scrollY !== before && guiaPinca) guiaPinca.hidden = true;
-    anchor.lastY = y;
-}
-function midpoint(touches) {
-    const [a,b] = touches;
-    return { x:(a.clientX+b.clientX)/2, y:(a.clientY+b.clientY)/2 };
-}
-function animateTouch() {
-    if (finger && touchStrength) relief.grab(finger.x, finger.y);
-    if (relief.draw(touchStrength) || (finger && touchStrength)) touchFrame = requestAnimationFrame(animateTouch);
-    else touchFrame = 0;
-}
-function releaseTouch() {
-    finger = undefined;
-    touchStrength = 0;
-    pinchScrollStart = undefined;
-}
-window.addEventListener("touchstart", event => {
-    releaseTouch();
-    if (event.touches.length === 2) {
-        const {x,y} = midpoint(event.touches);
-        if (event.target.closest?.("aside,input,textarea,select")) return;
-        relief ??= createRelief();
-        relief.grab(x,y);
-        if (event.cancelable) event.preventDefault();
-        finger = { pair:true, x, y, lastY:y };
-        pinchScrollStart = window.scrollY;
-        touchStrength = .55;
-        if (!touchFrame) touchFrame = requestAnimationFrame(animateTouch);
-        return;
-    }
-    if (event.touches.length !== 1) return;
-    const { clientX:x, clientY:y } = event.touches[0];
-    finger = { startX:x, startY:y, x, y };
-}, { passive:false });
-window.addEventListener("touchmove", event => {
-    if (finger?.pair && event.touches.length === 2) {
-        if (!event.cancelable) return;
-        event.preventDefault();
-        Object.assign(finger, midpoint(event.touches));
-        scrollDrag(finger, finger.y);
-        return;
-    }
-    if (!finger || event.touches.length !== 1) return;
-    const { clientX:x, clientY:y } = event.touches[0];
-    const moved = Math.hypot(x - finger.startX, y - finger.startY);
-    if (moved < 7 && !touchStrength) return;
-    relief ??= createRelief();
-    relief.aim();
-    Object.assign(finger, { x, y });
-    touchStrength = Math.min(1, .25 + moved / 130);
-    if (!touchFrame) touchFrame = requestAnimationFrame(animateTouch);
-}, { passive:false });
-window.addEventListener("touchend", releaseTouch, { passive:true });
-window.addEventListener("touchcancel", releaseTouch, { passive:true });
-window.addEventListener("pagehide", () => {
-    cancelAnimationFrame(touchFrame);
-    touchFrame = 0;
-    releaseTouch();
-});
-const assets = new URL("./camera/", import.meta.url);
-const video = document.createElement("video");
-video.muted = true;
-video.playsInline = true;
-let stream, reader, frame, session = 0;
-const diagnostico = new URLSearchParams(location.search).has("diagnostico");
-const estado = document.createElement("output");
-if (diagnostico) {
-    const painel = document.createElement("aside");
-    painel.style.cssText = "position:fixed;bottom:12px;right:12px;z-index:9999;width:min(250px,85vw);padding:10px;background:#171717;color:white;border:1px solid #f90;border-radius:8px;font:14px/1.4 system-ui";
-    video.style.cssText = "display:block;width:100%;max-height:150px;object-fit:contain;background:#111";
-    painel.append(video, estado);
-    document.body.append(painel);
-}
-function informar(texto) {
-    if (diagnostico && estado.textContent !== texto) estado.textContent = texto;
+    return comprimento > 0 ? distancia(base, base + 3) / comprimento : 0;
 }
 
-function stop() {
-    if (!touchFrame) relief?.reset();
-    session++;
-    cancelAnimationFrame(frame);
-    stream?.getTracks().forEach(track => track.stop());
-    stream = undefined;
-    video.srcObject = null;
-    reader?.close();
-    reader = undefined;
-}
+export function criarLeitorDeGestos(aoDeslizar, aoTocar)
+{
+    let ancora;
+    let toque;
+    let bloquearAte = -Infinity;
 
-function trackHand(detector) {
-    relief ??= createRelief();
-    let strength = 0;
-    let anchor, previousTime = -1, lastSeen = -Infinity;
-    function update(now) {
-        if (finger || touchFrame) {
-            anchor = undefined;
-            strength = 0;
-            frame = requestAnimationFrame(tick);
+    return (mao, agora, pontosEspaciais = mao) => {
+        if (!mao)
+        {
+            ancora = undefined;
+            toque = undefined;
             return;
         }
-        if (video.readyState >= 2 && previousTime !== video.currentTime) {
-            previousTime = video.currentTime;
-            const result = detector.detectForVideo(video, now);
-            const hand = result.landmarks[0];
-            const points = result.worldLandmarks[0];
-            if (hand) {
-                if (now - lastSeen > 220) anchor = undefined;
-                lastSeen = now;
-                const projected = (a,b) => Math.hypot((hand[a].x-hand[b].x)*video.videoWidth,
-                    (hand[a].y-hand[b].y)*video.videoHeight);
-                const x = (1 - (hand[4].x + hand[8].x) / 2) * (innerWidth - 1);
-                const y = (hand[4].y + hand[8].y) / 2 * (innerHeight - 1);
-                const palmWidth = Math.max(1, projected(5,17), projected(0,9)*.8);
-                let pinch = projected(4,8) / palmWidth;
-                if (points) {
-                    const distance = (a,b) => Math.hypot(points[a].x-points[b].x,
-                        points[a].y-points[b].y,points[a].z-points[b].z);
-                    const spatial = distance(4,8) / Math.max(.001,distance(5,17));
-                    pinch = Math.min(spatial, .7 * pinch + .3 * spatial);
-                }
-                if (pinch < (anchor ? .66 : .43)) {
-                    if (!anchor) anchor = { palmWidth, lastY:y, filteredY:y };
-                    relief.aim();
-                    anchor.filteredY += (y - anchor.filteredY) * .65;
-                    scrollDrag(anchor, anchor.filteredY, 2.8);
-                    relief.grab(x,y);
-                    strength = Math.min(1, Math.max(.23, .36 + 2.4*(palmWidth/anchor.palmWidth - 1)));
-                    informar("Pinça ativa. Mova para cima ou para baixo para rolar.");
-                } else {
-                    anchor = undefined;
-                    pinchScrollStart = undefined;
-                    strength = 0;
-                    relief.aim(x,y);
-                    informar("Mire com os dedos e faça uma pinça para ampliar.");
-                }
+        if (agora < bloquearAte) return;
+
+        // As coordenadas seguem o espelho da câmera frontal.
+        const x = 1 - PONTOS_PALMA.reduce((soma, i) => soma + mao[i].x, 0) / PONTOS_PALMA.length;
+        const y = PONTOS_PALMA.reduce((soma, i) => soma + mao[i].y, 0) / PONTOS_PALMA.length;
+
+        if (!ancora || agora - ancora.tempo > 630) ancora = { x, y, tempo: agora };
+
+        const dx = x - ancora.x;
+        const dy = y - ancora.y;
+        if (Math.abs(dx) >= .15 && Math.abs(dx) >= 1.45 * Math.abs(dy))
+        {
+            ancora = undefined;
+            toque = undefined;
+            bloquearAte = agora + 680;
+            aoDeslizar(Math.sign(dx));
+            return;
+        }
+
+        const indicador = extensaoDoDedo(pontosEspaciais, 5);
+        const dedosFechados = [9, 13, 17].filter(base => extensaoDoDedo(pontosEspaciais, base) < .85).length;
+        if (dedosFechados < 2)
+        {
+            toque = undefined;
+            return;
+        }
+
+        if (toque && (Math.abs(x - toque.x) > .065 || Math.abs(y - toque.y) > .085
+            || (toque.flexionouEm !== undefined && agora - toque.flexionouEm > 550)))
+        {
+            toque = undefined;
+        }
+
+        if (!toque)
+        {
+            if (indicador > .89) toque = { x, y, desde: agora };
+            return;
+        }
+
+        if (indicador < .76 && agora - toque.desde >= 100 && toque.flexionouEm === undefined)
+        {
+            toque.flexionouEm = agora;
+            return;
+        }
+
+        if (indicador > .87 && toque.flexionouEm !== undefined && agora - toque.flexionouEm >= 65)
+        {
+            ancora = undefined;
+            toque = undefined;
+            bloquearAte = agora + 900;
+            aoTocar();
+        }
+    };
+}
+
+export async function rastrearGestos(video, signal, aoDeslizar, aoTocar, aoFalhar)
+{
+    const { FilesetResolver, HandLandmarker } = await import("./camera/vision_bundle.mjs");
+    const assets = new URL("./camera/", import.meta.url);
+    const files = await FilesetResolver.forVisionTasks(new URL("wasm", assets).href);
+    if (signal.aborted) return;
+
+    const detector = await HandLandmarker.createFromOptions(files, {
+        baseOptions: { modelAssetPath: new URL("hand_landmarker.task", assets).href },
+        runningMode: "VIDEO",
+        numHands: 1
+    });
+
+    if (signal.aborted)
+    {
+        detector.close();
+        return;
+    }
+
+    const lerGestos = criarLeitorDeGestos(aoDeslizar, aoTocar);
+    let quadro;
+    let ultimaLeitura = -Infinity;
+    let ultimoTempoVideo = -1;
+
+    function lerQuadro(agora)
+    {
+        if (signal.aborted) return;
+        if (agora - ultimaLeitura >= 54 && video.readyState >= 2 && video.currentTime !== ultimoTempoVideo)
+        {
+            ultimaLeitura = agora;
+            ultimoTempoVideo = video.currentTime;
+
+            try
+            {
+                const resultado = detector.detectForVideo(video, agora);
+                lerGestos(resultado.landmarks[0], agora, resultado.worldLandmarks[0]);
+            }
+            catch (erro)
+            {
+                aoFalhar(erro);
+                return;
             }
         }
-        if (now - lastSeen > 220) {
-            anchor = undefined;
-            pinchScrollStart = undefined;
-            strength = 0;
-            relief.aim();
-            informar("Nenhuma mão detectada. Confira a imagem acima.");
-        }
-        relief.draw(strength);
-        frame = requestAnimationFrame(tick);
+        quadro = requestAnimationFrame(lerQuadro);
     }
-    function tick(now) {
-        try { update(now); }
-        catch (error) { stop(); informar("Leitura interrompida. Recarregue para tentar novamente."); console.warn("Leitura da mão interrompida.", error); }
-    }
-    frame = requestAnimationFrame(tick);
-}
 
-async function start() {
-    const id = ++session;
-    if (!navigator.mediaDevices?.getUserMedia) { informar("A câmera exige localhost ou HTTPS."); return; }
-    informar("Aguardando a câmera e a permissão do navegador.");
-    try {
-        const camera = await navigator.mediaDevices.getUserMedia({
-            audio: false, video: { facingMode: { ideal: "user" }, width: { ideal: 640 } }
-        });
-        if (id !== session) { camera.getTracks().forEach(track => track.stop()); return; }
-        stream = camera;
-        stream.getVideoTracks()[0].addEventListener("ended", () => {
-            if (id === session) { stop(); informar("Câmera desconectada. Recarregue após reconectar."); }
-        });
-        informar("Aguardando imagem da câmera.");
-        video.srcObject = stream;
-        await video.play();
-        if (id !== session) return;
-        informar("Preparando o reconhecimento da mão.");
-        const files = await FilesetResolver.forVisionTasks(new URL("wasm", assets).href);
-        if (id !== session) return;
-        const detector = await HandLandmarker.createFromOptions(files, {
-            baseOptions: { modelAssetPath: new URL("hand_landmarker.task", assets).href },
-            runningMode: "VIDEO", numHands: 1
-        });
-        if (id !== session) { detector.close(); return; }
-        reader = detector;
-        trackHand(reader);
-    } catch (error) {
-        if (id === session) {
-            stop();
-            informar(error.name === "NotAllowedError" ? "Acesso à câmera negado no navegador." :
-                "Falha ao iniciar a câmera ou o reconhecimento (" + error.name + ").");
-            console.warn("Navegação por gestos indisponível.", error);
-        }
-    }
+    signal.addEventListener("abort", () => {
+        cancelAnimationFrame(quadro);
+        detector.close();
+    }, { once: true });
+    quadro = requestAnimationFrame(lerQuadro);
 }
-
-window.addEventListener("pagehide", stop);
-window.addEventListener("pageshow", event => { if (event.persisted) start(); });
-start();

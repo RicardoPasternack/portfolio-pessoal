@@ -59,9 +59,8 @@
         type="image/png"
         href="imagens/logo.png"
     >
-    <link rel="stylesheet" href="style.css?v=11">
-    <script src="script.js?v=5" defer></script>
-    <script type="module" src="gestos.js?v=5"></script>
+    <link rel="stylesheet" href="style.css?v=17">
+    <script src="script.js?v=11" defer></script>
 </head>
 <body class="tema-claro">
     <header class="cabecalho">
@@ -70,8 +69,8 @@
         </a>
         <nav aria-label="Navegação principal">
             <a href="#inicio" aria-current="location">Início</a>
-            <a href="#sobre">Sobre</a>
             <a href="#projetos">Projetos</a>
+            <a href="#sobre">Sobre</a>
             <a href="#contatos">Contatos</a>
         </nav>
         <button type="button" class="botao-tema" id="alternar-tema" aria-pressed="true">
@@ -84,29 +83,17 @@
             <h1>Olá, eu sou <span>Ricardo Pasternack</span></h1>
             <p class="descricao">Tecnologia e organização para simplificar o dia a dia.</p>
             <a class="botao" href="#projetos">Ver projetos <span aria-hidden="true">›</span></a>
-            <details class="guia-pinca">
-                <summary aria-label="Pinçar e rolar" title="Pinçar e rolar"><span aria-hidden="true"></span></summary>
-                <p><strong>Pela câmera</strong><br>Junte o polegar e o indicador. Mantenha a pinça e mova a mão para cima ou para baixo. Abra os dedos para soltar.</p>
-                <p><strong>Na tela</strong><br>Encoste dois dedos e deslize os dois juntos para rolar.</p>
-            </details>
         </div>
 
-        <section id="sobre" class="sobre">
-            <div class="selo-marca" aria-hidden="true"><svg class="icone-marca" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0 24 6 12 12 0 6zm-9 10 9 4.5 9-4.5 3 1.5-12 6-12-6zm0 6 9 4.5 9-4.5 3 1.5-12 6-12-6z"/></svg></div>
-            <div class="sobre-texto">
-                <h2>Sobre mim</h2>
-                <p>Sou Ricardo Pasternack. Desenvolvo soluções digitais com foco em produtividade,
-                    organização e resultado, unindo tecnologia, design e uma visão prática de negócio.</p>
-            </div>
-        </section>
-
-        <section id="projetos" class="projetos" aria-label="Projetos">
+        <section id="projetos" class="projetos" aria-labelledby="titulo-projetos">
+            <h2 id="titulo-projetos" class="titulo-projetos">Projetos</h2>
+            <video id="previa-camera" width="160" height="120" muted playsinline hidden aria-hidden="true"></video>
+            <p id="estado-camera" role="status"></p>
             <video class="tunel-projetos" width="1920" height="1080"
                 poster="imagens/tunel-projetos-fhd.png" data-src="imagens/tunel-projetos-fhd.webm"
                 aria-label="Faixas laranjas em espiral em torno de um ponto de luz"
                 muted loop playsinline preload="none"></video>
             <div class="cenario-projetos" style="--toque-x: 45.375%; --toque-y: 44.412%">
-                <h2>Projetos</h2>
                 <img class="mao-projetos" src="imagens/mao-projetos.webp" alt="" width="1018" height="1429" draggable="false">
                 <div class="orbita-decoracao" aria-hidden="true">
                     <img src="imagens/cartoes/barras.webp?v=2" alt="" style="--x: 50.5%; --y: 35.8%; --tamanho: 6.7%">
@@ -134,7 +121,7 @@
                         </span>
                     </button>
                     <button type="button" class="cartao-orbita" data-posicao="proximo"
-                        data-titulo="Portfólio pessoal" data-link="#inicio" aria-pressed="false"
+                        data-titulo="Portfólio pessoal" data-link="https://github.com/RicardoPasternack/portfolio-pessoal" aria-pressed="false"
                         style="--x-principal: 29.875%; --pivo: 93.66% 68.55%">
                         <span class="arte-cartao">
                             <img src="imagens/cartoes/portfolio.webp?v=2" alt="Portfólio pessoal" width="323" height="309" draggable="false">
@@ -166,9 +153,17 @@
                         </span>
                     </button>
                 </div>
-                <span class="brilho-toque" aria-hidden="true"></span>
-                <a class="abrir-projeto" href="PainelCorp/Index.html"
-                    aria-label="Abrir Painel corporativo">Abrir projeto <span aria-hidden="true">↗</span></a>
+                <a class="abrir-projeto" href="https://ricardopasternack.github.io/portfolio-pessoal/PainelCorp/Index.html"
+                    target="_blank" rel="noopener" aria-label="Abrir Painel corporativo" title="Abrir Painel corporativo"></a>
+            </div>
+        </section>
+
+        <section id="sobre" class="sobre">
+            <div class="selo-marca" aria-hidden="true"><svg class="icone-marca" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0 24 6 12 12 0 6zm-9 10 9 4.5 9-4.5 3 1.5-12 6-12-6zm0 6 9 4.5 9-4.5 3 1.5-12 6-12-6z"/></svg></div>
+            <div class="sobre-texto">
+                <h2>Sobre mim</h2>
+                <p>Sou Ricardo Pasternack. Desenvolvo soluções digitais com foco em produtividade,
+                    organização e resultado, unindo tecnologia, design e uma visão prática de negócio.</p>
             </div>
         </section>
 
@@ -182,16 +177,6 @@
         </section>
 
     </main>
-
-    <a
-        class="voltar-topo"
-        id="voltar-topo"
-        href="#inicio"
-        aria-label="Voltar ao início"
-        hidden
-    >
-        ↑
-    </a>
 
     <footer class="rodape">
         <a class="logo" href="#inicio" aria-label="Voltar ao início"><svg class="icone-marca" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0 24 6 12 12 0 6zm-9 10 9 4.5 9-4.5 3 1.5-12 6-12-6zm0 6 9 4.5 9-4.5 3 1.5-12 6-12-6z"/></svg> Ricardo</a>
