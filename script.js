@@ -240,14 +240,14 @@ async function ligarCamera(aposToque = false)
         await previaCamera.play();
         if (sessao.signal.aborted) return;
 
-        const { rastrearGestos } = await import("./gestos.js?v=7");
+        const { rastrearGestos } = await import("./gestos.js?v=9");
         if (sessao.signal.aborted) return;
         await rastrearGestos(previaCamera, sessao.signal,
             direcao => selecionarProjeto(projetoAtual - direcao),
             () => location.assign(abrirProjeto.href),
             () => desligarCamera("Reconhecimento da mão indisponível."));
 
-        if (!sessao.signal.aborted) estadoCamera.textContent = "Mova a mão para os lados. Dobre e estenda o indicador para abrir.";
+        if (!sessao.signal.aborted) estadoCamera.textContent = "Deslize quatro dedos para o lado. Dobre e estenda o indicador para abrir.";
     }
     catch (erro)
     {
