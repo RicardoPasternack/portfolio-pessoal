@@ -18,13 +18,19 @@ export function criarLeitorDeGestos(aoDeslizar, aoTocar)
 {
     let amostras = [];
     let toque;
+    let retorno;
     let bloquearAte = -Infinity;
 
-    return (mao, agora, pontosEspaciais = mao) => {
+    return (mao, agora, pontosEspaciais = mao, reiniciarMao = false) => {
         if (!mao)
         {
             amostras = [];
             toque = undefined;
+            if (retorno)
+            {
+                retorno.semMaoDesde ??= agora;
+                retorno.estavel = undefined;
+            }
             return;
         }
         if (agora < bloquearAte) return;
@@ -34,42 +40,76 @@ export function criarLeitorDeGestos(aoDeslizar, aoTocar)
 
         // Compara as quatro pontas no vídeo espelhado e deixa o polegar fora do gesto.
         const pontas = PONTAS_DESLIZE.map(i => ({ x: 1 - mao[i].x, y: mao[i].y }));
-        const anterior = amostras.at(-1);
-        if (anterior)
+        if (retorno)
         {
-            const salto = pontas.reduce((soma, ponta, i) =>
-                soma + Math.abs(ponta.x - anterior.pontas[i].x), 0) / pontas.length;
-            if (agora - anterior.tempo > 180 || salto > .32)
+            if (reiniciarMao || (retorno.semMaoDesde !== undefined && agora - retorno.semMaoDesde >= 500))
             {
-                amostras = [];
-                toque = undefined;
+                retorno = { pontas, tolerancia: retorno.tolerancia };
+            }
+            retorno.semMaoDesde = undefined;
+
+            const naOrigem = pontas.every((ponta, i) =>
+                Math.abs(ponta.x - retorno.pontas[i].x) <= retorno.tolerancia
+                && Math.abs(ponta.y - retorno.pontas[i].y) <= .10);
+            if (!naOrigem)
+            {
+                retorno.estavel = undefined;
+            }
+            else
+            {
+                const mudouDesdeQueParou = retorno.estavel && pontas.some((ponta, i) =>
+                    Math.abs(ponta.x - retorno.estavel.pontas[i].x) > .022
+                    || Math.abs(ponta.y - retorno.estavel.pontas[i].y) > .035);
+                if (!retorno.estavel || mudouDesdeQueParou)
+                {
+                    retorno.estavel = { pontas, desde: agora };
+                }
+                else if (agora - retorno.estavel.desde >= 120)
+                {
+                    amostras = [{ pontas: retorno.pontas, tempo: agora }];
+                    retorno = undefined;
+                }
             }
         }
-
-        amostras = amostras.filter(amostra => agora - amostra.tempo <= 440);
-        const referencia = amostras[0];
-        amostras.push({ pontas, tempo: agora });
-
-        if (referencia && agora - referencia.tempo >= 40)
+        else
         {
-            const deslocamentos = pontas.map((ponta, i) => ({
-                x: ponta.x - referencia.pontas[i].x,
-                y: ponta.y - referencia.pontas[i].y
-            }));
-            const dx = deslocamentos.reduce((soma, ponto) => soma + ponto.x, 0) / pontas.length;
-            const dy = deslocamentos.reduce((soma, ponto) => soma + ponto.y, 0) / pontas.length;
-            const direcao = Math.sign(dx);
-            const larguraPalma = Math.hypot(mao[5].x - mao[17].x, mao[5].y - mao[17].y);
-            const limiar = Math.max(.060, Math.min(.105, larguraPalma * .64));
-            const quatroDedosJuntos = deslocamentos.every(ponto => ponto.x * direcao >= limiar * .44);
-
-            if (quatroDedosJuntos && Math.abs(dx) >= limiar && Math.abs(dx) >= 1.3 * Math.abs(dy))
+            const anterior = amostras.at(-1);
+            if (anterior)
             {
-                amostras = [];
-                toque = undefined;
-                bloquearAte = agora + 430;
-                aoDeslizar(direcao);
-                return;
+                const salto = pontas.reduce((soma, ponta, i) =>
+                    soma + Math.abs(ponta.x - anterior.pontas[i].x), 0) / pontas.length;
+                if (agora - anterior.tempo > 180 || salto > .32)
+                {
+                    amostras = [];
+                    toque = undefined;
+                }
+            }
+
+            amostras = amostras.filter(amostra => agora - amostra.tempo <= 440);
+            const referencia = amostras[0];
+            amostras.push({ pontas, tempo: agora });
+
+            if (referencia && agora - referencia.tempo >= 40)
+            {
+                const deslocamentos = pontas.map((ponta, i) => ({
+                    x: ponta.x - referencia.pontas[i].x,
+                    y: ponta.y - referencia.pontas[i].y
+                }));
+                const dx = deslocamentos.reduce((soma, ponto) => soma + ponto.x, 0) / pontas.length;
+                const dy = deslocamentos.reduce((soma, ponto) => soma + ponto.y, 0) / pontas.length;
+                const direcao = Math.sign(dx);
+                const larguraPalma = Math.hypot(mao[5].x - mao[17].x, mao[5].y - mao[17].y);
+                const limiar = Math.max(.060, Math.min(.105, larguraPalma * .64));
+                const quatroDedosJuntos = deslocamentos.every(ponto => ponto.x * direcao >= limiar * .44);
+
+                if (quatroDedosJuntos && Math.abs(dx) >= limiar && Math.abs(dx) >= 1.3 * Math.abs(dy))
+                {
+                    retorno = { pontas: referencia.pontas, tolerancia: Math.max(.043, limiar * .62) };
+                    amostras = [];
+                    toque = undefined;
+                    aoDeslizar(direcao);
+                    return;
+                }
             }
         }
 
@@ -116,7 +156,6 @@ export function criarSeletorDaMao()
     return (maos, lateralidades = []) => {
         if (!maos.length)
         {
-            ultimaMao = undefined;
             return { indice: -1, reiniciar: true };
         }
 
@@ -193,7 +232,7 @@ export async function rastrearGestos(video, signal, aoDeslizar, aoTocar, aoFalha
                 const resultado = detector.detectForVideo(video, agora);
                 const { indice, reiniciar } = selecionarMao(resultado.landmarks, resultado.handedness);
                 if (reiniciar) lerGestos(undefined, agora);
-                if (indice >= 0) lerGestos(resultado.landmarks[indice], agora, resultado.worldLandmarks?.[indice]);
+                if (indice >= 0) lerGestos(resultado.landmarks[indice], agora, resultado.worldLandmarks?.[indice], reiniciar);
             }
             catch (erro)
             {

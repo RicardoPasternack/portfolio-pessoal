@@ -240,7 +240,7 @@ async function ligarCamera(aposToque = false)
         await previaCamera.play();
         if (sessao.signal.aborted) return;
 
-        const { rastrearGestos } = await import("./gestos.js?v=9");
+        const { rastrearGestos } = await import("./gestos.js?v=10");
         if (sessao.signal.aborted) return;
         await rastrearGestos(previaCamera, sessao.signal,
             direcao => selecionarProjeto(projetoAtual - direcao),
