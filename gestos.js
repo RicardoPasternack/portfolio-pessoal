@@ -1,5 +1,8 @@
 import { FilesetResolver, HandLandmarker } from "./camera/vision_bundle.mjs";
 
+import { createRelief } from "./relevo.js";
+
+let relief;
 const assets = new URL("./camera/", import.meta.url);
 const video = document.createElement("video");
 video.muted = true;
@@ -19,6 +22,7 @@ function informar(texto) {
 }
 
 function stop() {
+    relief?.reset();
     session++;
     cancelAnimationFrame(frame);
     stream?.getTracks().forEach(track => track.stop());
@@ -29,6 +33,8 @@ function stop() {
 }
 
 function trackHand(detector) {
+    relief ??= createRelief();
+    let strength = 0;
     let anchor, previousTime = -1, lastSeen = -Infinity;
     function update(now) {
         if (video.readyState >= 2 && previousTime !== video.currentTime) {
@@ -36,28 +42,39 @@ function trackHand(detector) {
             const result = detector.detectForVideo(video, now);
             const hand = result.landmarks[0];
             const points = result.worldLandmarks[0];
-            if (now - lastSeen > 180) anchor = undefined;
-            if (!hand && !anchor) informar("Nenhuma mão detectada. Confira a imagem acima.");
             if (hand && points) {
                 const side = result.handedness[0]?.[0]?.categoryName;
-                if (anchor && anchor.side !== side) anchor = undefined;
+                if (anchor && anchor.side !== side) { anchor = undefined; strength = 0; }
                 lastSeen = now;
                 const distance = (a, b) => Math.hypot(points[a].x - points[b].x,
                     points[a].y - points[b].y, points[a].z - points[b].z);
                 const pinch = distance(4, 8) / Math.max(0.001, distance(5, 17));
-                const curled = [8, 12, 16, 20].filter(tip =>
-                    distance(tip, 0) < distance(tip - 2, 0) * 1.08).length;
-                const holding = pinch < (anchor ? 0.65 : 0.45) || curled >= (anchor ? 2 : 3);
-                informar(holding ? "Arraste ativo. Abra a mão para soltar." : "Mão detectada. Faça uma pinça e mova a mão.");
-                const y = (hand[0].y + hand[5].y + hand[17].y) / 3;
-                if (!holding) anchor = undefined;
-                else if (!anchor) anchor = { y, top: window.scrollY, side };
-                else {
-                    const top = anchor.top + (anchor.y - y) * window.innerHeight * 2.3;
-                    if (Math.abs(top - window.scrollY) > 5) window.scrollTo({ top, behavior: "instant" });
+                const x = (1 - (hand[4].x + hand[8].x) / 2) * (innerWidth - 1);
+                const y = (hand[4].y + hand[8].y) / 2 * (innerHeight - 1);
+                const palmWidth = Math.max(1, Math.hypot((hand[5].x-hand[17].x)*video.videoWidth,
+                    (hand[5].y-hand[17].y)*video.videoHeight));
+                if (pinch < (anchor ? .6 : .38)) {
+                    if (!anchor && relief.grab(x,y)) anchor = { palmWidth, side };
+                    relief.aim();
+                    if (anchor) {
+                        strength = Math.min(1, Math.max(.23, .36 + 2.4*(palmWidth/anchor.palmWidth - 1)));
+                        informar("Pinça ativa. Aproxime a mão da câmera para ampliar.");
+                    }
+                } else {
+                    anchor = undefined;
+                    strength = 0;
+                    relief.aim(x,y);
+                    informar("Mire com os dedos e faça uma pinça para ampliar.");
                 }
             }
         }
+        if (now - lastSeen > 180) {
+            anchor = undefined;
+            strength = 0;
+            relief.aim();
+            informar("Nenhuma mão detectada. Confira a imagem acima.");
+        }
+        relief.draw(strength);
         frame = requestAnimationFrame(tick);
     }
     function tick(now) {
