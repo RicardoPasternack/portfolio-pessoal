@@ -59,8 +59,8 @@
         type="image/png"
         href="imagens/logo.png"
     >
-    <link rel="stylesheet" href="style.css?v=17">
-    <script src="script.js?v=14" defer></script>
+    <link rel="stylesheet" href="style.css?v=18">
+    <script src="script.js?v=15" defer></script>
 </head>
 <body class="tema-claro">
     <header class="cabecalho">
@@ -133,6 +133,27 @@
                                 <use class="halo-cartao" href="#borda-portfolio-externa"/>
                                 <use class="filete-cartao filete-externo" href="#borda-portfolio-externa"/>
                                 <use class="filete-cartao filete-interno" href="#borda-portfolio-interna"/>
+                            </svg>
+                        </span>
+                    </button>
+                    <button type="button" class="cartao-orbita" data-posicao="distante"
+                        data-titulo="Mão 3D" data-link="mao-3d/index.html" data-link-local="http://127.0.0.1:8746/"
+                        aria-pressed="false" style="--x-principal: 28.9%; --pivo: 96.5% 69%">
+                        <span class="arte-cartao arte-cartao-mao">
+                            <span class="face-cartao-mao">
+                                <span class="marca-cartao-mao" aria-hidden="true"></span>
+                                <span>Mão 3D</span>
+                            </span>
+                            <svg class="contornos-cartao" viewBox="0 0 327 309" aria-hidden="true">
+                                <defs>
+                                    <path id="borda-mao-externa" pathLength="1"
+                                        d="M316 212V257Q316 298 275 298H52Q11 298 11 257V52Q11 11 52 11H275Q316 11 316 52Z"/>
+                                    <path id="borda-mao-interna" pathLength="1"
+                                        d="M307 212V257Q307 289 275 289H52Q20 289 20 257V52Q20 20 52 20H275Q307 20 307 52Z"/>
+                                </defs>
+                                <use class="halo-cartao" href="#borda-mao-externa"/>
+                                <use class="filete-cartao filete-externo" href="#borda-mao-externa"/>
+                                <use class="filete-cartao filete-interno" href="#borda-mao-interna"/>
                             </svg>
                         </span>
                     </button>

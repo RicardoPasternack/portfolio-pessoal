@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mão 3D | Ricardo Pasternack</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3f0eb; color: #292521; font: 1rem/1.5 system-ui, sans-serif; }
+main { min-height: 100svh; display: grid; grid-template-rows: auto minmax(19rem, 1fr) auto; padding: clamp(1rem, 4vw, 2.5rem); }
+header, footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; }
+h1, p { margin: 0; }
+h1 { font-size: clamp(1.4rem, 4vw, 2rem); }
+p { color: #615851; }
+#visor { min-height: 19rem; }
+canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+canvas:active { cursor: grabbing; }
+button { background: #fff9f1; color: #66391e; border: 1px solid #b6a08c; border-radius: .5rem; padding: .55rem .8rem; font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid #ffa868; outline-offset: 3px; }
+.estudo { display:grid; grid-template-columns:minmax(0,1fr) minmax(12rem,16rem); gap:1.5rem; align-items:center; }
+#visor { align-self:stretch; min-width:0; position:relative; }
+#visor canvas { position:absolute; inset:0; }
+fieldset { margin:0; padding:1rem; border:1px solid #c8bcaf; border-radius:.75rem; }
+legend { font-weight:650; }
+#captura { min-height:3em; }
+label { display:grid; gap:.15rem; margin-bottom:.65rem; }
+input { width:100%; accent-color:#99502b; }
+@media(max-width:650px) { .estudo { grid-template-columns:1fr; gap:.75rem; } #visor {height:45svh;} }
+header { flex-wrap: wrap; }
+</style>
+<script src="visor.js?v=1" defer></script>
+</head>
+<body>
+<main>
+<header><h1>Mão 3D</h1><a href="../#projetos">Voltar aos projetos</a><button id="repor" type="button">Voltar à vista inicial</button></header>
+<div class="estudo">
+<div id="visor" aria-describedby="instrucoes"></div>
+<aside>
+<fieldset><legend>Câmera ao vivo</legend>
+<label>Fonte de vídeo<select id="fontes"><option value="">Padrão do sistema</option></select></label>
+<button type="button" id="camera" disabled>Usar câmera</button>
+<video id="previa" muted playsinline hidden style="width:100%;margin-top:.5rem;transform:scaleX(-1)"></video>
+<p role="status" id="captura"></p></fieldset>
+<fieldset id="dedos" disabled>
+<legend>Dobrar os dedos</legend>
+<label>Polegar<input type="range" data-dedo="thumb" min="0" max="100" value="20"></label>
+<label>Indicador<input type="range" data-dedo="index" min="0" max="100" value="20"></label>
+<label>Médio<input type="range" data-dedo="middle" min="0" max="100" value="20"></label>
+<label>Anelar<input type="range" data-dedo="ring" min="0" max="100" value="20"></label>
+<label>Mínimo<input type="range" data-dedo="pinky" min="0" max="100" value="20"></label>
+<button type="button" id="relaxar">Relaxar a mão</button>
+</fieldset>
+</aside>
+</div>
+<footer><p id="instrucoes">Clique e arraste para girar. Use a roda do mouse para aproximar.</p><p id="estado" role="status">Preparando o modelo…</p><a href="https://www.innerscene.com/tools/library/3d-parts/posable-anatomical-right-hand-f6098b4f">Modelo anatômico · CC0</a></footer>
+</main>
+</body>
+</html>

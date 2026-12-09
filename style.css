@@ -245,6 +245,52 @@ main
     --inclinacao: 2deg;
 }
 
+.cartao-orbita[data-posicao="distante"]
+{
+    --x: 78%;
+    --y: 29%;
+    --largura: 16.5%;
+    --inclinacao: -6deg;
+}
+
+.arte-cartao-mao
+{
+    aspect-ratio: 327 / 309;
+    container-type: inline-size;
+}
+
+.face-cartao-mao
+{
+    position: absolute;
+    inset: 3.4%;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 5cqw;
+    border: 1px solid #ffae56;
+    border-radius: 13%;
+    background: linear-gradient(154deg, #513125, #180e0a 52%, #291306);
+    box-shadow: inset 0 0 11cqw #ce602654, 0 0 6cqw #ff78114a;
+    color: #fff5ea;
+    font-size: 13cqw;
+    font-weight: 750;
+    line-height: 1;
+    filter: brightness(.77);
+    transition: filter .35s ease;
+}
+
+.cartao-orbita[data-posicao="principal"] .face-cartao-mao { filter: brightness(1); }
+
+.marca-cartao-mao
+{
+    width: 30cqw;
+    aspect-ratio: 1018 / 1429;
+    background: linear-gradient(160deg, #ffe19b, #ff9b0b 55%, #fb6410);
+    mask: url("imagens/mao-projetos.webp") center / contain no-repeat;
+    transform: rotate(-13deg);
+}
+
+
 .cartao-orbita:not([data-posicao="principal"])
 {
     transform: translate(calc(-50% + var(--arraste-cena, 0px)), -50%) rotate(var(--inclinacao));

@@ -64,7 +64,7 @@ const cenaProjetos = document.querySelector("#projetos");
 const orbitaProjetos = cenaProjetos.querySelector(".orbita-projetos");
 const cartoesProjetos = Array.from(orbitaProjetos.querySelectorAll(".cartao-orbita"));
 const abrirProjeto = cenaProjetos.querySelector(".abrir-projeto");
-const posicoesProjetos = ["principal", "proximo", "anterior"];
+const posicoesProjetos = ["principal", "proximo", "distante", "anterior"];
 let projetoAtual = 0;
 let esperaContato;
 let inicioArraste = null;
@@ -72,12 +72,12 @@ let suprimirCliqueAte = 0;
 
 function atualizarLinkDoProjeto()
 {
-    const { link, titulo } = cartoesProjetos[projetoAtual].dataset;
+    const { link, linkLocal, titulo } = cartoesProjetos[projetoAtual].dataset;
     const base = location.protocol === "file:"
         ? document.querySelector('link[rel="canonical"]').href
         : document.baseURI;
 
-    abrirProjeto.href = new URL(link, base);
+    abrirProjeto.href = new URL(location.protocol === "file:" && linkLocal ? linkLocal : link, base);
     abrirProjeto.setAttribute("aria-label", "Abrir " + titulo);
     abrirProjeto.title = "Abrir " + titulo;
 }
@@ -105,7 +105,7 @@ function selecionarProjeto(indice)
     });
 
     atualizarLinkDoProjeto();
-    cenaProjetos.style.setProperty("--giro-cena", [0, 8, -8][projetoAtual] + "deg");
+    cenaProjetos.style.setProperty("--giro-cena", [0, 8, 3, -8][projetoAtual] + "deg");
 }
 
 cartoesProjetos.forEach((cartao, i) => {

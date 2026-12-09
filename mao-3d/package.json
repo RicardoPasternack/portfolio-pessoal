@@ -1,0 +1,14 @@
+{
+  "name": "mao-3d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/mao.js --bundle --minify --loader:.glb=binary --loader:.png=dataurl --outfile=visor.js",
+    "test": "node --test src/estabilizar.test.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.3.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}
